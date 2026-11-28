@@ -37,7 +37,6 @@
     "Unlimited 1 Jahr 769 €": "Unlimited 1 year €769",
     "Unlimited 2 Jahre 1.179 €": "Unlimited 2 years €1,179",
     "Unlimited Lifetime 5.999 €": "Unlimited lifetime €5,999",
-
     "Ob die Preise die MwSt enthalten": "Whether the prices include VAT",
     "Margin/Futures und WISO-Export (auf Seite und in der Doku nicht erwähnt)": "Margin/futures and WISO export (not mentioned on the page or in the docs)",
     "Obergrenze von XX-Large: Seite sagt über 10.000, Doku sagt bis 300.000": "Upper limit of XX-Large: the page says over 10,000, the docs say up to 300,000",
@@ -61,7 +60,6 @@
     "Steuerbericht XX-Large": "Tax report XX-Large",
     "Obergrenze 300.000 nur in der Doku; Seite sagt über 10.000": "Upper limit of 300,000 only in the docs; the page says over 10,000",
     "XX-Large 549 €": "XX-Large €549",
-
     "Abrechnung von Basic, Standard und Pro: pro Steuerjahr nur aus der Seitenüberschrift abgeleitet": "Billing of Basic, Standard and Pro: per tax year is only inferred from the page heading",
     "Was über dem Transaktionslimit passiert": "What happens above the transaction limit",
     "DeFi, NFT, Margin/Futures, WISO-Export je Plan": "DeFi, NFT, margin/futures, WISO export per plan",
@@ -83,7 +81,6 @@
     "Enterprise 299,99 € pro Steuerjahr bis 10.000 Transaktionen": "Enterprise €299.99 per tax year up to 10,000 transactions",
     "Auto Sync 4,99 €, Abrechnungszeitraum nicht angegeben": "Auto Sync €4.99, billing period not stated",
     "Im Rechner einmal pro Kauf angesetzt": "Counted once per purchase in the calculator",
-
     "WISO-Export je Plan": "WISO export per plan",
     "Was über 100.000 Transaktionen passiert": "What happens above 100,000 transactions",
     "Experten-Check (99 € bis 699 € je nach Stufe)": "Experten-Check (€99 to €699 depending on the tier)",
@@ -109,7 +106,6 @@
     "Über 100.000: Verhalten nicht angegeben": "Above 100,000: not stated what happens",
     "Essentials 399 € bei bis zu 100.000 Transaktionen": "Essentials €399 for up to 100,000 transactions",
     "Preis per Schalter 'Bis zu 100.000' im Browser abgelesen": "Price read in a browser after picking 'Bis zu 100.000' (up to 100,000)",
-
     "Preise nur in USD; Abbuchung in EUR unbekannt": "Prices in USD only; unknown whether you are charged in EUR",
     "Deutsche Seite zeigt höhere Preise als die englische (Pro 289 $ statt 249 $, Satoshi 499 $ statt 389 $)": "The German page shows higher prices than the English one (Pro $289 instead of $249, Satoshi $499 instead of $389)",
     "Deutsche Seite: '/year' und 'Steuerberichte für alle Jahre'; Hilfe-Center: jedes Steuerjahr ein eigener Plan": "German page: '/year' and 'tax reports for all years'; help center: a separate plan for each tax year",
@@ -126,6 +122,11 @@
     "Über 20.000: 0,69 $ je 100 zusätzliche Transaktionen": "Above 20,000: $0.69 per 100 extra transactions",
     "Über 100.000 pro Jahr: individuelles Angebot": "Above 100,000 a year: custom offer",
     "Satoshi 499 $/Jahr auf der deutschen Seite": "Satoshi $499/year on the German page",
-    "Englische Seite und Hilfe-Center: 389 $": "English page and help center: $389"
+    "Englische Seite und Hilfe-Center: 389 $": "English page and help center: $389",
+    "LIGHT UP-Test: WISO-Integration ja, Steuerbericht gut": "LIGHT UP test: WISO integration yes, tax report good",
+    "LIGHT UP-Test: NFTs und DeFi ja, WISO-Integration nein, Steuerbericht gut": "LIGHT UP test: NFTs and DeFi yes, WISO integration no, tax report good",
+    "LIGHT UP-Test: WISO-Integration ja, automatische Synchronisation nein": "LIGHT UP test: WISO integration yes, automatic sync no",
+    "LIGHT UP-Test: NFTs und DeFi ja, WISO-Integration nein, Steuerbericht mittel": "LIGHT UP test: NFTs and DeFi yes, WISO integration no, tax report medium",
+    "Übersichtstabelle des LIGHT UP-Vergleichs": "Overview table of the LIGHT UP comparison"
   }
 }

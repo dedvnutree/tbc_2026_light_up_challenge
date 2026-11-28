@@ -13,7 +13,7 @@ export type Lang = "de" | "en";
 export const LANGS: Lang[] = ["de", "en"];
 
 /** Features a reader can require in the calculator. */
-export const SELECTABLE_FEATURES: Feature[] = ["defi", "nft", "margin_futures", "wiso_export", "german_tax_report", "api_sync"];
+export const SELECTABLE_FEATURES: Feature[] = ["defi", "nft", "wiso_export", "german_tax_report", "api_sync"];
 
 const DATA_EN: Record<string, string> = dataEn.strings;
 
@@ -71,6 +71,8 @@ export interface Messages {
   reasonTooMany: string;
 
   calc: { button: string; busy: string; again: string; placeholder: string };
+  ratingLabel: string;
+  checked: (date: string) => string;
   modeLabel: string;
   modeKnown: string;
   modeEstimate: string;
@@ -169,7 +171,7 @@ const DE: Messages = {
   timingAllAtOnce: "Alle Jahre jetzt auf einmal nachholen",
   timingYearly: "Jedes Jahr einzeln abgeben",
   featuresLabel: "Was brauchst du?",
-  strict: "Nur Funktionen zählen, die das Tool öffentlich bestätigt",
+  strict: "Nur bestätigte Funktionen",
 
   legendLabel: "Tools im Diagramm",
   matrixPoints: "Heutige Matrix-Punkte",
@@ -212,9 +214,11 @@ const DE: Messages = {
     again: "Neu berechnen",
     placeholder: "Gib deine Transaktionen ein und drück auf „Berechnen“. Hier erscheinen dann die Kosten aller Tools.",
   },
+  ratingLabel: "LIGHT UP-Bewertung",
+  checked: (d) => `Stand ${d}`,
   modeLabel: "Wie willst du deine Transaktionen angeben?",
   modeKnown: "Ich kenne meine Zahl",
-  modeEstimate: "Aus meinen Aktivitäten schätzen",
+  modeEstimate: "Aus Aktivitäten schätzen",
   est: {
     trades: "Käufe, Verkäufe und Tausch an Börsen pro Jahr",
     savingsPlans: "Laufende Sparpläne",
@@ -298,19 +302,20 @@ const DE: Messages = {
 
   features: {
     tax_report_download: "Steuerreport zum Download",
-    german_tax_report: "Steuerreport nach deutschen Regeln",
+    german_tax_report: "Deutscher Steuerreport",
     defi: "DeFi",
     nft: "NFTs",
     margin_futures: "Margin und Futures",
-    wiso_export: "Export für WISO Steuer",
+    wiso_export: "WISO-Export",
     previous_years: "Vorjahre",
     tax_advisor: "Steuerberatung",
     portfolio_tracking: "Portfolio-Tracking",
-    api_sync: "Automatische Synchronisierung (API)",
+    api_sync: "Auto-Sync (API)",
   },
   statuses: {
     observed: "Auf der Preisseite gesehen",
     from_docs: "Aus dem Hilfe-Center",
+    tested: "Im LIGHT UP-Test geprüft",
     estimated: "Abgeleitet",
     conflict: "Quellen widersprechen sich",
     not_verified: "Nicht bestätigt",
@@ -362,7 +367,7 @@ const EN: Messages = {
   timingAllAtOnce: "Catch up on all years now, in one go",
   timingYearly: "File every year separately",
   featuresLabel: "What do you need?",
-  strict: "Only count features the tool publicly confirms",
+  strict: "Only confirmed features",
 
   legendLabel: "Tools in the chart",
   matrixPoints: "Today's matrix points",
@@ -405,9 +410,11 @@ const EN: Messages = {
     again: "Recalculate",
     placeholder: "Enter your transactions and press “Calculate”. The costs of all tools will appear here.",
   },
+  ratingLabel: "LIGHT UP rating",
+  checked: (d) => `Checked ${d}`,
   modeLabel: "How do you want to enter your transactions?",
   modeKnown: "I know my number",
-  modeEstimate: "Estimate from my activity",
+  modeEstimate: "Estimate from activity",
   est: {
     trades: "Buys, sells and swaps on exchanges per year",
     savingsPlans: "Running savings plans",
@@ -491,19 +498,20 @@ const EN: Messages = {
 
   features: {
     tax_report_download: "Downloadable tax report",
-    german_tax_report: "Tax report under German rules",
+    german_tax_report: "German tax report",
     defi: "DeFi",
     nft: "NFTs",
     margin_futures: "Margin and futures",
-    wiso_export: "Export for WISO Steuer",
+    wiso_export: "WISO export",
     previous_years: "Previous years",
     tax_advisor: "Tax advice",
     portfolio_tracking: "Portfolio tracking",
-    api_sync: "Automatic sync with exchanges (API)",
+    api_sync: "Auto-sync (API)",
   },
   statuses: {
     observed: "Seen on the price page",
     from_docs: "From the help center",
+    tested: "Checked in the LIGHT UP test",
     estimated: "Inferred",
     conflict: "Sources disagree",
     not_verified: "Not verified",

@@ -19,6 +19,11 @@ import "./lightup-demo.css";
 
 const dataset = parseDataset(raw);
 const LU_ORIGIN = "https://lightupkryptos.de";
+/** Overall rating ("Gesamtbewertung") from the LIGHT UP table, by tool id. */
+const RATINGS: Record<string, number> = Object.fromEntries(
+  SNAPSHOT.tools.map((tool, i) => [tool.name.toLowerCase(), Number(SNAPSHOT.rows[0][i + 1].replace(",", "."))]),
+);
+const logoUrl = (toolId: string) => `${LU_ORIGIN}/assets/icons/tax/${toolId}.svg`;
 
 type View = "table" | "direct" | "short" | "calculator";
 type Theme = "dark" | "light";
@@ -414,7 +419,16 @@ export function LightupDemo() {
     short: <Placeholder lang={lang} />,
     calculator: (
       <div className="lu-calc">
-        <CostCalculator dataset={dataset} lang={lang} reveal onCalculated={() => setCalcDone(true)} scrollOffset={150} />
+        <CostCalculator
+          dataset={dataset}
+          lang={lang}
+          reveal
+          onCalculated={() => setCalcDone(true)}
+          scrollOffset={150}
+          ratings={RATINGS}
+          logoUrl={logoUrl}
+          watermark="LIGHT UP"
+        />
         {calcDone && (
           <div className="lu-after-calc">
             <ScoringComparison dataset={dataset} L={L} />
@@ -516,8 +530,8 @@ export function LightupDemo() {
               ))}
             </div>
           </div>
-          <div className="lu-band">
-            <p className="lu-desc">{t.desc[view]}</p>
+          <div className={`lu-band${view === "calculator" ? " is-slim" : ""}`}>
+            {view !== "calculator" && <p className="lu-desc">{t.desc[view]}</p>}
             {view === "table" && (
               <div className="lu-filters">
                 <div className="lu-pillgroup" role="radiogroup" aria-label="Top">

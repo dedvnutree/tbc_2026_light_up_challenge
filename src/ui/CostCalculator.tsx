@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction } from "react";
 import { quoteAll, type Scenario, type ToolQuote } from "../pricing/calculate";
 import { EMPTY_ACTIVITY, estimateTransactions, FREQUENCIES, type Activity, type Estimate, type Frequency } from "../pricing/estimate";
 import type { Feature, PriceDataset, Tool } from "../pricing/model";
 import { CostChart } from "./CostChart";
+import { Info } from "./Info";
 import { makeLabels, SELECTABLE_FEATURES, type Labels, type Lang } from "./i18n";
 import { buildChartData, CHART_X_MAX, MATRIX_POINTS, X_MAX, X_MIN } from "./sampling";
 import "./cost-calculator.css";
@@ -18,9 +19,30 @@ const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 /** When result cards start to rise after "Calculate" (ms), and the gap between cards. */
 const CARDS_AT = 1700;
-const CARDS_GAP = 120;
-const CALC_ICON =
-  "M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2m0 16H5V5h14zM6.25 7.72h5v1.5h-5zM13 15.75h5v1.5h-5zm0-2.5h5v1.5h-5zM8 18h1.5v-2h2v-1.5h-2v-2H8v2H6V16h2zm6.09-7.05 1.41-1.41 1.41 1.41 1.06-1.06-1.41-1.42 1.41-1.41L16.91 6 15.5 7.41 14.09 6l-1.06 1.06 1.41 1.41-1.41 1.42z";
+const CARDS_GAP = 110;
+
+// Material icons (Apache 2.0)
+const ICON = {
+  calc: "M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2m0 16H5V5h14zM6.25 7.72h5v1.5h-5zM13 15.75h5v1.5h-5zm0-2.5h5v1.5h-5zM8 18h1.5v-2h2v-1.5h-2v-2H8v2H6V16h2zm6.09-7.05 1.41-1.41 1.41 1.41 1.06-1.06-1.41-1.42 1.41-1.41L16.91 6 15.5 7.41 14.09 6l-1.06 1.06 1.41 1.41-1.41 1.42z",
+  check: "M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z",
+};
+const FEATURE_ICON: Partial<Record<Feature, string>> = {
+  defi: "M6.99 11 3 15l3.99 4v-3H14v-2H6.99zM21 9l-3.99-4v3H10v2h7.01v3z",
+  nft: "M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2M8.5 13.5l2.5 3.01L14.5 12l4.5 6H5z",
+  wiso_export: "M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8zm2 16H8v-2h8zm0-4H8v-2h8zm-3-5V3.5L18.5 9z",
+  german_tax_report: "M4 10h3v7H4zm6.5 0h3v7h-3zM2 19h20v3H2zm15-9h3v7h-3zm-5-9L2 6v2h20V6z",
+  api_sync:
+    "M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8m0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4z",
+  margin_futures: "M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z",
+};
+
+function Svg({ d, size = 20 }: { d: string; size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" fill="currentColor">
+      <path d={d} />
+    </svg>
+  );
+}
 
 /** A number that counts up from 0 on a new run and glides to new values afterwards. */
 function CountUp({ value, format, run, delay }: { value: number; format: (x: number) => string; run: number; delay: number }) {
@@ -66,9 +88,25 @@ interface Props {
   onCalculated?: () => void;
   /** Space above the chart when scrolling to it, e.g. for a sticky header. */
   scrollOffset?: number;
+  /** Overall rating per tool id from the host comparison, shown on each card (0–10). */
+  ratings?: Record<string, number>;
+  /** Logo image per tool id; a coloured initial is shown when it is missing or fails. */
+  logoUrl?: (toolId: string) => string | undefined;
+  /** Faint text behind the chart, e.g. the host site's name. */
+  watermark?: string;
 }
 
-export function CostCalculator({ dataset, lang = "de", initialTransactions = 800, reveal = false, onCalculated, scrollOffset = 24 }: Props) {
+export function CostCalculator({
+  dataset,
+  lang = "de",
+  initialTransactions = 800,
+  reveal = false,
+  onCalculated,
+  scrollOffset = 24,
+  ratings,
+  logoUrl,
+  watermark,
+}: Props) {
   const L = useMemo(() => makeLabels(lang), [lang]);
   const { t, num, date, eur } = L;
 
@@ -148,12 +186,14 @@ export function CostCalculator({ dataset, lang = "de", initialTransactions = 800
 
   const costCaption = t.caption(taxYears, base.timing);
   const fx = dataset.fxRates[0];
+  const metaText = [t.meta(date(dataset.checkedAt), fx ? date(fx.date) : null), t.dataNote].filter(Boolean).join(" ");
 
   return (
     <section className="cc-root" aria-labelledby="cc-title" lang={lang}>
       <div className="cc-controls">
-        <div className="cc-field cc-field-wide">
-          <div className="cc-segmented cc-mode" role="radiogroup" aria-label={t.modeLabel}>
+        {/* 1 · transactions */}
+        <div className="cc-panel cc-panel-wide">
+          <div className="cc-toggle" role="radiogroup" aria-label={t.modeLabel}>
             <button
               type="button"
               role="radio"
@@ -166,7 +206,12 @@ export function CostCalculator({ dataset, lang = "de", initialTransactions = 800
             >
               {t.modeKnown}
             </button>
-            <button type="button" role="radio" aria-checked={mode === "estimate"} className={mode === "estimate" ? "is-on" : ""} onClick={() => {
+            <button
+              type="button"
+              role="radio"
+              aria-checked={mode === "estimate"}
+              className={mode === "estimate" ? "is-on" : ""}
+              onClick={() => {
                 // keep the reader's number: start the estimate with it as trades unless it already matches
                 if (mode !== "estimate" && estimate.total !== n) setActivity({ ...EMPTY_ACTIVITY, trades: n });
                 setMode("estimate");
@@ -175,86 +220,88 @@ export function CostCalculator({ dataset, lang = "de", initialTransactions = 800
               {t.modeEstimate}
             </button>
           </div>
+
           {mode === "estimate" ? (
             <Estimator activity={activity} setActivity={setActivity} estimate={estimate} L={L} />
           ) : (
-          <>
-          <label htmlFor="cc-n" className="cc-label">
-            {t.nLabel}
-          </label>
-          <div className="cc-n-row">
-            <input
-              id="cc-n"
-              className="cc-n-input"
-              type="text"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              autoComplete="off"
-              value={nText}
-              onFocus={(e) => e.currentTarget.select()}
-              onChange={(e) => {
-                const d = digitsOnly(e.target.value);
-                setNText(d);
-                const v = Number(d);
-                if (d && v >= 1) setN(clamp(v));
-              }}
-              onBlur={() => setNText(String(n))}
-              onKeyDown={(e) => {
-                if (reveal && e.key === "Enter") onCalculate();
-              }}
-            />
-            <input
-              aria-label={t.sliderLabel}
-              className="cc-slider"
-              type="range"
-              min={0}
-              max={SLIDER_STEPS}
-              value={toSlider(Math.max(X_MIN, n))}
-              onChange={(e) => setBoth(fromSlider(Number(e.target.value)))}
-            />
-          </div>
-          <div className="cc-presets" role="group" aria-label={t.presetsLabel}>
-            {PRESETS.map((p) => (
-              <button key={p} type="button" className={`cc-chip${p === n ? " is-on" : ""}`} onClick={() => setBoth(p)}>
-                {num(p)}
-              </button>
-            ))}
-          </div>
-          <p className="cc-hint">{t.countHint}</p>
-          </>
+            <>
+              <div className="cc-eyebrow">
+                <label htmlFor="cc-n">{t.nLabel}</label>
+                <Info text={t.countHint} align="left" />
+              </div>
+              <div className="cc-n-row">
+                <input
+                  id="cc-n"
+                  className="cc-n-input"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  autoComplete="off"
+                  value={nText}
+                  onFocus={(e) => e.currentTarget.select()}
+                  onChange={(e) => {
+                    const d = digitsOnly(e.target.value);
+                    setNText(d);
+                    const v = Number(d);
+                    if (d && v >= 1) setN(clamp(v));
+                  }}
+                  onBlur={() => setNText(String(n))}
+                  onKeyDown={(e) => {
+                    if (reveal && e.key === "Enter") onCalculate();
+                  }}
+                />
+                <input
+                  aria-label={t.sliderLabel}
+                  className="cc-slider"
+                  type="range"
+                  min={0}
+                  max={SLIDER_STEPS}
+                  value={toSlider(Math.max(X_MIN, n))}
+                  style={{ "--fill": `${(toSlider(Math.max(X_MIN, n)) / SLIDER_STEPS) * 100}%` } as CSSProperties}
+                  onChange={(e) => setBoth(fromSlider(Number(e.target.value)))}
+                />
+              </div>
+              <div className="cc-nums" role="group" aria-label={t.presetsLabel}>
+                {PRESETS.map((p) => (
+                  <button key={p} type="button" className={`cc-num${p === n ? " is-on" : ""}`} onClick={() => setBoth(p)}>
+                    {num(p)}
+                  </button>
+                ))}
+              </div>
+            </>
           )}
         </div>
 
-        <div className="cc-field">
-          <span className="cc-label" id="cc-years-label">
-            {t.yearsLabel}
-          </span>
-          <div className="cc-segmented" role="radiogroup" aria-labelledby="cc-years-label">
+        {/* 2 · tax years */}
+        <div className="cc-panel">
+          <div className="cc-eyebrow">
+            <span id="cc-years-label">{t.yearsLabel}</span>
+            <Info text={t.yearsHint} />
+          </div>
+          <div className="cc-nums cc-years" role="radiogroup" aria-labelledby="cc-years-label">
             {[1, 2, 3, 4, 5].map((k) => (
-              <button key={k} type="button" role="radio" aria-checked={taxYears === k} className={taxYears === k ? "is-on" : ""} onClick={() => setTaxYears(k)}>
+              <button key={k} type="button" role="radio" aria-checked={taxYears === k} className={`cc-num${taxYears === k ? " is-on" : ""}`} onClick={() => setTaxYears(k)}>
                 {k}
               </button>
             ))}
           </div>
-          <p className="cc-hint">{t.yearsHint}</p>
           {taxYears > 1 && (
-            <div className="cc-radio-list" role="radiogroup" aria-label={t.timingLabel}>
-              <label>
-                <input type="radio" name="cc-timing" checked={timing === "all_at_once"} onChange={() => setTiming("all_at_once")} />
+            <div className="cc-toggle cc-toggle-small" role="radiogroup" aria-label={t.timingLabel}>
+              <button type="button" role="radio" aria-checked={timing === "all_at_once"} className={timing === "all_at_once" ? "is-on" : ""} onClick={() => setTiming("all_at_once")}>
                 {t.timingAllAtOnce}
-              </label>
-              <label>
-                <input type="radio" name="cc-timing" checked={timing === "yearly"} onChange={() => setTiming("yearly")} />
+              </button>
+              <button type="button" role="radio" aria-checked={timing === "yearly"} className={timing === "yearly" ? "is-on" : ""} onClick={() => setTiming("yearly")}>
                 {t.timingYearly}
-              </label>
+              </button>
             </div>
           )}
-          <label htmlFor="cc-prior" className="cc-label">
-            {t.priorLabel}
-          </label>
+          <div className="cc-eyebrow">
+            <label htmlFor="cc-prior">{t.priorLabel}</label>
+            <Info text={t.priorHint} />
+          </div>
           <input
             id="cc-prior"
-            className="cc-n-input"
+            className="cc-n-input cc-n-small"
             type="text"
             inputMode="numeric"
             pattern="[0-9]*"
@@ -264,44 +311,55 @@ export function CostCalculator({ dataset, lang = "de", initialTransactions = 800
             onFocus={(e) => e.currentTarget.select()}
             onChange={(e) => setPrior(Math.min(1_000_000, Number(digitsOnly(e.target.value) || 0)))}
           />
-          <p className="cc-hint">{t.priorHint}</p>
         </div>
 
-        <fieldset className="cc-field cc-features">
-          <legend className="cc-label">{t.featuresLabel}</legend>
-          {SELECTABLE_FEATURES.map((f) => {
-            const fromActivity = implied.includes(f);
-            return (
-              <label key={f}>
-                <input
-                  type="checkbox"
-                  checked={fromActivity || required.includes(f)}
-                  disabled={fromActivity}
-                  onChange={(e) => setRequired((r) => (e.target.checked ? [...r, f] : r.filter((x) => x !== f)))}
-                />
-                {t.features[f]}
-                {fromActivity && <span className="cc-implied"> ({t.fromActivity})</span>}
-              </label>
-            );
-          })}
-          <label className="cc-strict">
-            <input type="checkbox" checked={strict} onChange={(e) => setStrict(e.target.checked)} />
-            {t.strict}
+        {/* 3 · what do you need */}
+        <fieldset className="cc-panel cc-needs">
+          <legend className="cc-eyebrow">
+            <span>{t.featuresLabel}</span>
+            <Info text={t.featureNote} align="right" />
+          </legend>
+          <div className="cc-tiles">
+            {SELECTABLE_FEATURES.map((f) => {
+              const fromActivity = implied.includes(f);
+              const on = fromActivity || required.includes(f);
+              return (
+                <label key={f} className={`cc-tile${on ? " is-on" : ""}${fromActivity ? " is-locked" : ""}`}>
+                  <input
+                    type="checkbox"
+                    className="cc-visually-hidden"
+                    checked={on}
+                    disabled={fromActivity}
+                    onChange={(e) => setRequired((r) => (e.target.checked ? [...r, f] : r.filter((x) => x !== f)))}
+                  />
+                  <span className="cc-tile-icon" aria-hidden="true">
+                    <Svg d={FEATURE_ICON[f] ?? ICON.check} size={18} />
+                  </span>
+                  <span className="cc-tile-text">
+                    {t.features[f]}
+                    {fromActivity && <small>{t.fromActivity}</small>}
+                  </span>
+                  <span className="cc-tile-check" aria-hidden="true">
+                    <Svg d={ICON.check} size={14} />
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+          <label className="cc-switch">
+            <input type="checkbox" role="switch" className="cc-visually-hidden" checked={strict} onChange={(e) => setStrict(e.target.checked)} />
+            <span className="cc-switch-track" aria-hidden="true">
+              <span className="cc-switch-thumb" />
+            </span>
+            <span>{t.strict}</span>
           </label>
-          <p className="cc-feature-note">{t.featureNote}</p>
         </fieldset>
       </div>
 
       {reveal && (
         <div className="cc-calc-row">
           <button type="button" className={`cc-calc-btn${busy ? " is-busy" : ""}`} onClick={onCalculate} aria-busy={busy}>
-            {busy ? (
-              <span className="cc-spinner" aria-hidden="true" />
-            ) : (
-              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor">
-                <path d={CALC_ICON} />
-              </svg>
-            )}
+            {busy ? <span className="cc-spinner" aria-hidden="true" /> : <Svg d={ICON.calc} size={22} />}
             {busy ? t.calc.busy : calculated && runId > 0 ? t.calc.again : t.calc.button}
           </button>
         </div>
@@ -317,96 +375,123 @@ export function CostCalculator({ dataset, lang = "de", initialTransactions = 800
           <p>{t.calc.placeholder}</p>
         </div>
       ) : (
-      <div className={`cc-output${reveal ? " is-reveal" : ""}`} ref={outputRef} key={reveal ? runId : undefined}>
-      <CostChart
-        data={chartData}
-        selectedN={Math.min(CHART_X_MAX, Math.max(X_MIN, nUsed))}
-        selectedLabel={nUsed}
-        onSelectN={(v) => {
-          setMode("known");
-          setBoth(v);
-        }}
-        costAt={(m) =>
-          quoteAll(dataset, { ...base, transactionsPerYear: m }).map((q) => ({ toolId: q.toolId, name: q.toolName, cost: q.totalEur }))
-        }
-        costCaption={costCaption}
-        L={L}
-        animateKey={reveal ? runId : undefined}
-      />
-      <p className="cc-chart-note">{t.chartNote}</p>
-
-      <div className="cc-results-head cc-rise" style={{ animationDelay: `${CARDS_AT - 200}ms` }}>
-        <h3 id="cc-title">{t.resultsTitle(num(nUsed), costCaption)}</h3>
-        <div className="cc-sort" role="radiogroup" aria-label={t.sortLabel}>
-          <button type="button" role="radio" aria-checked={sort === "price"} className={sort === "price" ? "is-on" : ""} onClick={() => setSort("price")}>
-            {t.sortPrice}
-          </button>
-          <button type="button" role="radio" aria-checked={sort === "name"} className={sort === "name" ? "is-on" : ""} onClick={() => setSort("name")}>
-            {t.sortName}
-          </button>
-        </div>
-      </div>
-      <p className="cc-meta cc-rise" style={{ animationDelay: `${CARDS_AT - 150}ms` }}>
-        {t.meta(date(dataset.checkedAt), fx ? date(fx.date) : null)}
-        {t.dataNote && (
-          <>
-            <br />
-            {t.dataNote}
-          </>
-        )}
-      </p>
-
-      <ul className="cc-results">
-        {sorted.map((q, idx) => (
-          <ResultItem
-            key={q.toolId}
-            q={q}
-            dataset={dataset}
-            color={colorIndex.get(q.toolId)!}
-            taxYears={taxYears}
-            required={requiredAll}
+        <div className={`cc-output${reveal ? " is-reveal" : ""}`} ref={outputRef} key={reveal ? runId : undefined}>
+          <CostChart
+            data={chartData}
+            selectedN={Math.min(CHART_X_MAX, Math.max(X_MIN, nUsed))}
+            selectedLabel={nUsed}
+            onSelectN={(v) => {
+              setMode("known");
+              setBoth(v);
+            }}
+            costAt={(m) =>
+              quoteAll(dataset, { ...base, transactionsPerYear: m }).map((q) => ({ toolId: q.toolId, name: q.toolName, cost: q.totalEur }))
+            }
+            costCaption={costCaption}
             L={L}
-            run={reveal ? runId : 0}
-            delay={CARDS_AT + idx * CARDS_GAP}
+            animateKey={reveal ? runId : undefined}
+            watermark={watermark}
+            note={t.chartNote}
           />
-        ))}
-      </ul>
 
-      <details className="cc-matrix-table">
-        <summary>{t.tableSummary}</summary>
-        <div className="cc-table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">{t.tableTool}</th>
-                {MATRIX_POINTS.map((p) => (
-                  <th key={p} scope="col">
-                    {num(p)}
-                  </th>
-                ))}
-                <th scope="col">{t.you(num(nUsed))}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {dataset.tools.map((tool, ti) => (
-                <tr key={tool.id}>
-                  <th scope="row">{tool.name}</th>
-                  {matrixRows.map((row, ri) => (
-                    <td key={ri}>{row[ti].totalEur === null ? "–" : eur(row[ti].totalEur!)}</td>
+          <div className="cc-results-head cc-rise" style={{ animationDelay: `${CARDS_AT - 200}ms` }}>
+            <div className="cc-results-title">
+              <h3 id="cc-title">{t.resultsTitle(num(nUsed), costCaption)}</h3>
+              <span className="cc-pill">{t.checked(date(dataset.checkedAt))}</span>
+              <Info text={metaText} />
+            </div>
+            <div className="cc-toggle cc-toggle-small" role="radiogroup" aria-label={t.sortLabel}>
+              <button type="button" role="radio" aria-checked={sort === "price"} className={sort === "price" ? "is-on" : ""} onClick={() => setSort("price")}>
+                {t.sortPrice}
+              </button>
+              <button type="button" role="radio" aria-checked={sort === "name"} className={sort === "name" ? "is-on" : ""} onClick={() => setSort("name")}>
+                {t.sortName}
+              </button>
+            </div>
+          </div>
+
+          <ul className="cc-results">
+            {sorted.map((q, idx) => (
+              <ResultCard
+                key={q.toolId}
+                q={q}
+                dataset={dataset}
+                color={colorIndex.get(q.toolId)!}
+                taxYears={taxYears}
+                required={requiredAll}
+                L={L}
+                run={reveal ? runId : 0}
+                delay={CARDS_AT + idx * CARDS_GAP}
+                rating={ratings?.[q.toolId]}
+                logo={logoUrl?.(q.toolId)}
+              />
+            ))}
+          </ul>
+
+          <details className="cc-matrix-table">
+            <summary>{t.tableSummary}</summary>
+            <div className="cc-table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">{t.tableTool}</th>
+                    {MATRIX_POINTS.map((p) => (
+                      <th key={p} scope="col">
+                        {num(p)}
+                      </th>
+                    ))}
+                    <th scope="col">{t.you(num(nUsed))}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {dataset.tools.map((tool, ti) => (
+                    <tr key={tool.id}>
+                      <th scope="row">{tool.name}</th>
+                      {matrixRows.map((row, ri) => (
+                        <td key={ri}>{row[ti].totalEur === null ? "–" : eur(row[ti].totalEur!)}</td>
+                      ))}
+                    </tr>
                   ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                </tbody>
+              </table>
+            </div>
+          </details>
         </div>
-      </details>
-      </div>
       )}
     </section>
   );
 }
 
-function ResultItem({
+/** Logo from the host site, or a coloured initial when there is none or it fails to load. */
+function ToolMark({ name, logo }: { name: string; logo?: string }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <span className="cc-mark" aria-hidden="true">
+      {logo && !failed ? <img src={logo} alt="" width={36} height={36} onError={() => setFailed(true)} /> : name.slice(0, 1)}
+    </span>
+  );
+}
+
+function RatingRing({ value, L }: { value: number; L: Labels }) {
+  const r = 15;
+  const c = 2 * Math.PI * r;
+  const frac = Math.max(0, Math.min(1, value / 10));
+  const label = L.fixed(value);
+  return (
+    <span className="cc-rating" role="img" aria-label={`${L.t.ratingLabel}: ${label} / 10`}>
+      <span className="cc-rating-ring">
+        <svg viewBox="0 0 38 38" width="38" height="38" aria-hidden="true">
+          <circle cx="19" cy="19" r={r} className="cc-rating-track" />
+          <circle cx="19" cy="19" r={r} className="cc-rating-bar" strokeDasharray={c} strokeDashoffset={c * (1 - frac)} transform="rotate(-90 19 19)" />
+        </svg>
+        <b>{label}</b>
+      </span>
+      <small>{L.t.ratingLabel}</small>
+    </span>
+  );
+}
+
+function ResultCard({
   q,
   dataset,
   color,
@@ -415,6 +500,8 @@ function ResultItem({
   L,
   run,
   delay,
+  rating,
+  logo,
 }: {
   q: ToolQuote;
   dataset: PriceDataset;
@@ -424,27 +511,46 @@ function ResultItem({
   L: Labels;
   run: number;
   delay: number;
+  rating?: number;
+  logo?: string;
 }) {
   const { t, eur, date, tr } = L;
   const tool = dataset.tools.find((x) => x.id === q.toolId)!;
   const list = L.badges(q);
+  const style = { animationDelay: `${delay}ms`, "--c": `var(--series-${color})` } as CSSProperties;
   return (
-    <li className={`cc-result cc-rise${q.status !== "ok" ? " is-off" : ""}`} style={{ animationDelay: `${delay}ms` }}>
-      <div className="cc-result-head">
-        <span className="cc-key cc-key-tall" style={{ background: `var(--series-${color})` }} aria-hidden="true" />
-        <h4>{q.toolName}</h4>
-        <div className="cc-price">
-          {q.totalEur === null ? "–" : <CountUp value={q.totalEur} format={eur} run={run} delay={delay} />}
+    <li className={`cc-card cc-rise${q.status !== "ok" ? " is-off" : ""}`} style={style}>
+      <div className="cc-card-head">
+        <ToolMark name={q.toolName} logo={logo} />
+        <div className="cc-card-title">
+          <h4>{q.toolName}</h4>
+          <p className="cc-card-plan">{q.status === "ok" ? L.purchaseSummary(q) : L.reason(q)}</p>
         </div>
+        {rating !== undefined && <RatingRing value={rating} L={L} />}
       </div>
-      {q.status === "ok" ? (
-        <p className="cc-buy">
-          {L.purchaseSummary(q)}
-          {taxYears > 1 && q.totalEur !== null && <span className="cc-per-year"> · {t.perYear(eur(q.totalEur / taxYears))}</span>}
-        </p>
-      ) : (
-        <p className="cc-buy">{L.reason(q)}</p>
+
+      <div className="cc-card-price">
+        <span className="cc-card-amount">
+          {q.totalEur === null ? "–" : <CountUp value={q.totalEur} format={eur} run={run} delay={delay} />}
+        </span>
+        {taxYears > 1 && q.totalEur !== null && <span className="cc-card-sub">{t.perYear(eur(q.totalEur / taxYears))}</span>}
+      </div>
+
+      {required.length > 0 && (
+        <ul className="cc-chips" aria-label={t.featuresLabel}>
+          {required.map((f) => {
+            const state = featureState(tool, q, f);
+            return (
+              <li key={f} className={`cc-fs cc-fs-${state}`} title={t.featureState[state](t.features[f])}>
+                <span aria-hidden="true">{FS_ICON[state]}</span>
+                {t.features[f]}
+                <span className="cc-visually-hidden">: {t.featureState[state]("").replace(/^:\s*/, "")}</span>
+              </li>
+            );
+          })}
+        </ul>
       )}
+
       {list.length > 0 && (
         <ul className="cc-badges">
           {list.map((b) => (
@@ -455,19 +561,7 @@ function ResultItem({
           ))}
         </ul>
       )}
-      {required.length > 0 && (
-        <ul className="cc-feature-states" aria-label={t.featuresLabel}>
-          {required.map((f) => {
-            const state = featureState(tool, q, f);
-            return (
-              <li key={f} className={`cc-fs cc-fs-${state}`}>
-                <span aria-hidden="true">{FS_ICON[state]}</span>
-                {t.featureState[state](t.features[f])}
-              </li>
-            );
-          })}
-        </ul>
-      )}
+
       <details className="cc-sources">
         <summary>{t.sources}</summary>
         {q.evidence.length > 0 && (
@@ -569,10 +663,11 @@ function Estimator({
   return (
     <div className="cc-est">
       <div className="cc-est-result" aria-live="polite">
-        <div className="cc-est-total">{estimate.total > 0 ? t.est.result(num(estimate.total)) : t.est.empty}</div>
-        {shown.length > 1 && top && (
-          <div className="cc-est-driver">{t.est.driver(t.lines[top.key], num(top.transactions), num(estimate.total))}</div>
-        )}
+        <div className="cc-est-total">
+          {estimate.total > 0 ? t.est.result(num(estimate.total)) : t.est.empty}
+          <Info text={`${t.est.example} ${t.est.note}`} align="left" />
+        </div>
+        {shown.length > 1 && top && <div className="cc-est-driver">{t.est.driver(t.lines[top.key], num(top.transactions), num(estimate.total))}</div>}
         {shown.length > 0 && (
           <ul className="cc-est-lines">
             {shown.map((l) => (
@@ -587,7 +682,6 @@ function Estimator({
           </ul>
         )}
       </div>
-      <p className="cc-hint">{t.est.example}</p>
       {rows.map((r) => (
         <div key={r.key} className="cc-est-row">
           <label htmlFor={`est-${r.key}`}>{r.label}</label>
@@ -626,7 +720,6 @@ function Estimator({
           )}
         </div>
       ))}
-      <p className="cc-hint">{t.est.note}</p>
     </div>
   );
 }

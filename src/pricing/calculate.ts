@@ -85,7 +85,7 @@ export interface ToolQuote {
 }
 
 const round2 = (x: number) => Math.round(x * 100) / 100;
-const STRONG: EvidenceStatus[] = ["observed", "from_docs"];
+const STRONG: EvidenceStatus[] = ["observed", "from_docs", "tested"];
 
 function toEur(money: Money, fx: FxRate[]): { eur: number; rate?: FxRate } {
   if (money.currency === "EUR") return { eur: money.amount };

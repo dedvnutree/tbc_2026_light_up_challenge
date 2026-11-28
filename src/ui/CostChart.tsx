@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { CHART_X_MAX, MATRIX_POINTS, X_MIN, type ChartData } from "./sampling";
 import type { Labels } from "./i18n";
+import { Info } from "./Info";
 
 const HEIGHT = 380;
 const MARGIN = { top: 34, right: 128, bottom: 52, left: 64 };
@@ -32,6 +33,10 @@ interface Props {
   L: Labels;
   /** Changing this number (> 0) replays the reveal animation. */
   animateKey?: number;
+  /** Faint text behind the plot, e.g. the host site's name. */
+  watermark?: string;
+  /** Explanation shown behind an "i" in the legend. */
+  note?: string;
 }
 
 function useWidth<T extends HTMLElement>() {
@@ -54,7 +59,7 @@ function niceStep(max: number) {
 
 const clampN = (n: number) => Math.min(CHART_X_MAX, Math.max(X_MIN, Math.round(n)));
 
-export function CostChart({ data, selectedN, onSelectN, costAt, costCaption, selectedLabel, L, animateKey }: Props) {
+export function CostChart({ data, selectedN, onSelectN, costAt, costCaption, selectedLabel, L, animateKey, watermark, note }: Props) {
   const { eur, num, t } = L;
   const [wrapRef, width] = useWidth<HTMLDivElement>();
   const [hoverN, setHoverN] = useState<number | null>(null);
@@ -111,26 +116,44 @@ export function CostChart({ data, selectedN, onSelectN, costAt, costCaption, sel
   const paths = useMemo(
     () =>
       data.series.map((s) => {
+        const base = (M.top + innerH).toFixed(1);
         let d = "";
+        let area = "";
+        let segStart = "";
         let open = false;
         let last = -1;
         s.ys.forEach((v, i) => {
           const px = x(data.xs[i]).toFixed(1);
           if (v === null) {
-            if (open) d += ` H${px}`;
+            if (open) {
+              d += ` H${px}`;
+              area += ` H${px} V${base} H${segStart} Z`;
+            }
             open = false;
             return;
           }
           const py = y(v).toFixed(1);
-          d += open ? ` H${px} V${py}` : ` M${px},${py}`;
+          if (open) {
+            d += ` H${px} V${py}`;
+            area += ` H${px} V${py}`;
+          } else {
+            d += ` M${px},${py}`;
+            area += ` M${px},${py}`;
+            segStart = px;
+          }
           open = true;
           last = i;
         });
-        if (open) d += ` H${x(data.xs[data.xs.length - 1]).toFixed(1)}`;
+        if (open) {
+          const endX = x(data.xs[data.xs.length - 1]).toFixed(1);
+          d += ` H${endX}`;
+          area += ` H${endX} V${base} H${segStart} Z`;
+        }
         const endsEarly = last >= 0 && last < s.ys.length - 1;
         return {
           ...s,
           d,
+          area,
           lastValue: last >= 0 ? s.ys[last] : null,
           end: endsEarly ? { px: x(data.xs[last + 1]), py: y(s.ys[last]!), atN: data.xs[last] } : null,
         };
@@ -196,7 +219,7 @@ export function CostChart({ data, selectedN, onSelectN, costAt, costCaption, sel
   };
 
   const youText = t.you(num(selectedLabel ?? selectedN));
-  const pillW = Math.max(64, youText.length * 7 + 20);
+  const pillW = Math.max(72, youText.length * 7.4 + 26);
   const tooltipLeft = shownN !== null ? x(shownN) + 14 : 0;
   const flip = tooltipLeft + 230 > width;
 
@@ -223,6 +246,7 @@ export function CostChart({ data, selectedN, onSelectN, costAt, costCaption, sel
           <span className="cc-key cc-key-dashed" />
           {t.matrixPoints}
         </span>
+        {note && <Info text={note} align="right" />}
       </div>
 
       <svg
@@ -244,7 +268,40 @@ export function CostChart({ data, selectedN, onSelectN, costAt, costCaption, sel
           <filter id={`cc-glow-${uid}`} x="-100%" y="-100%" width="300%" height="300%">
             <feGaussianBlur stdDeviation="3.5" />
           </filter>
+          <filter id={`cc-lineglow-${uid}`} x="-5%" y="-30%" width="110%" height="160%">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="2.6" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          {paths.map((p, i) => (
+            <linearGradient key={p.toolId} id={`cc-area-${uid}-${i}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" style={{ stopColor: `var(--series-${i + 1})`, stopOpacity: 0.13 }} />
+              <stop offset="100%" style={{ stopColor: `var(--series-${i + 1})`, stopOpacity: 0 }} />
+            </linearGradient>
+          ))}
+          <linearGradient id={`cc-panel-${uid}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" style={{ stopColor: "var(--panel-top)" }} />
+            <stop offset="100%" style={{ stopColor: "var(--panel-bottom)" }} />
+          </linearGradient>
         </defs>
+
+        {/* plot panel and the host's watermark behind everything */}
+        <rect x={M.left} y={M.top} width={innerW} height={innerH} rx={14} fill={`url(#cc-panel-${uid})`} style={{ opacity: gridOpacity }} />
+        {watermark && (
+          <text
+            x={M.left + innerW / 2}
+            y={M.top + innerH / 2}
+            textAnchor="middle"
+            dominantBaseline="central"
+            className="cc-watermark"
+            style={{ fontSize: Math.max(36, Math.min(150, innerW / 5)), opacity: gridOpacity }}
+            aria-hidden="true"
+          >
+            {watermark}
+          </text>
+        )}
 
         {/* grid and y axis */}
         {yTicks.map((t) => (
@@ -273,9 +330,12 @@ export function CostChart({ data, selectedN, onSelectN, costAt, costCaption, sel
         {MATRIX_POINTS.map((p) => (
           <g key={p}>
             <line x1={x(p)} x2={x(p)} y1={M.top} y2={M.top + innerH * matrixP} className="cc-matrix" />
-            <text x={x(p)} y={M.top - 6} className="cc-matrix-label" textAnchor="middle" style={{ opacity: matrixP }}>
-              {t.matrix}
-            </text>
+            <g style={{ opacity: matrixP }}>
+              <rect x={x(p) - 30} y={M.top - 24} width={60} height={18} rx={9} className="cc-matrix-pill" />
+              <text x={x(p)} y={M.top - 15} className="cc-matrix-label" textAnchor="middle" dominantBaseline="central">
+                {t.matrix}
+              </text>
+            </g>
           </g>
         ))}
 
@@ -285,8 +345,8 @@ export function CostChart({ data, selectedN, onSelectN, costAt, costCaption, sel
           const pr = progress(i);
           return (
             <g key={p.toolId} className={`cc-series${dim ? " is-dim" : ""}`} clipPath={animating ? `url(#cc-clip-${uid}-${i})` : undefined}>
-              <path d={p.d} className="cc-ring" />
-              <path d={p.d} className="cc-line" style={{ stroke: `var(--series-${i + 1})` }} />
+              <path d={p.area} className="cc-area" fill={`url(#cc-area-${uid}-${i})`} />
+              <path d={p.d} className="cc-line" filter={`url(#cc-lineglow-${uid})`} style={{ stroke: `var(--series-${i + 1})` }} />
               {p.end && pr >= 1 && (
                 <g>
                   <circle cx={p.end.px} cy={p.end.py} r={4.5} className="cc-end" style={{ stroke: `var(--series-${i + 1})` }} />
@@ -327,11 +387,21 @@ export function CostChart({ data, selectedN, onSelectN, costAt, costCaption, sel
           );
         })}
 
-        {/* the reader's own number */}
+        {/* the reader's own number, with a dot where it meets every line */}
         <g className="cc-fade" style={{ opacity: allDrawn ? undefined : 0 }}>
         <line x1={x(selectedN)} x2={x(selectedN)} y1={M.top} y2={M.top + innerH} className="cc-selected" />
+        {paths.map((p, i) => {
+          const v = valueAt(p.ys, x(selectedN));
+          if (v === null || (highlight !== null && highlight !== p.toolId)) return null;
+          return (
+            <g key={`hit-${p.toolId}`} pointerEvents="none">
+              <circle cx={x(selectedN)} cy={y(v)} r={8} filter={`url(#cc-glow-${uid})`} style={{ fill: `var(--series-${i + 1})`, opacity: 0.6 }} />
+              <circle cx={x(selectedN)} cy={y(v)} r={4.5} className="cc-hit" style={{ fill: `var(--series-${i + 1})` }} />
+            </g>
+          );
+        })}
         <g transform={`translate(${x(selectedN)}, ${M.top + innerH - 10})`}>
-          <rect x={-pillW / 2} y={-11} width={pillW} height={20} rx={10} className="cc-selected-pill" />
+          <rect x={-pillW / 2} y={-12} width={pillW} height={24} rx={12} className="cc-selected-pill" />
           <text textAnchor="middle" dominantBaseline="middle" className="cc-selected-text">
             {youText}
           </text>

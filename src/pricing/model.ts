@@ -33,6 +33,7 @@ export type Money = z.infer<typeof Money>;
 export const EvidenceStatus = z.enum([
   "observed", // seen on the official price page on checkedAt
   "from_docs", // taken from the official help center / FAQ
+  "tested", // checked hands-on in the LIGHT UP comparison (its overview table)
   "estimated", // inferred or assumed, explained in note
   "conflict", // two official sources disagree, see note
   "not_verified", // only secondary sources, or nothing found

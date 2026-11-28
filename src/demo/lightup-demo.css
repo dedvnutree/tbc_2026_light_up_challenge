@@ -182,7 +182,7 @@
 .lu-page .cc-root .sc-title, .lu-page .cc-root .cc-est-total, .lu-page .cc-root button {
   font-family: var(--lu-font-head);
 }
-.lu-page .cc-chip.is-on, .lu-page .cc-segmented button.is-on, .lu-page .cc-sort button.is-on {
+.lu-page .cc-toggle button.is-on, .lu-page .cc-num.is-on {
   background: var(--lu-accent); color: #111; border-color: var(--lu-accent);
 }
 .lu-page .cc-n-input:focus, .lu-page .cc-est-row input:focus, .lu-page .cc-est-row select:focus { outline: 2px solid var(--lu-accent); }
@@ -290,3 +290,31 @@
 .lu-page .cc-calc-row { padding: 6px 0 2px; }
 .lu-after-calc { animation: cc-rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) 2600ms both; }
 @media (prefers-reduced-motion: reduce) { .lu-after-calc { animation: none; } }
+
+
+/* new calculator design in the LIGHT UP look */
+.lu-band.is-slim { padding: 14px 24px; }
+.lu-page .cc-root {
+  --on-accent: #111111;
+  --surface-3: #262626;
+  --panel-top: rgba(255, 255, 255, 0.03);
+  --panel-bottom: rgba(255, 255, 255, 0);
+  --watermark: rgba(255, 255, 255, 0.05);
+  --watermark-font: Montserrat, "Arial Black", Arial, sans-serif;
+  --glass-bg: rgba(18, 18, 18, 0.86);
+  --rating: #f57e51;
+}
+.lu-page[data-theme="light"] .cc-root {
+  --on-accent: #ffffff;
+  --surface-3: #e3e7ea;
+  --panel-top: rgba(35, 43, 47, 0.025);
+  --panel-bottom: rgba(35, 43, 47, 0);
+  --watermark: rgba(35, 43, 47, 0.055);
+  --glass-bg: rgba(255, 255, 255, 0.9);
+  --rating: #c4541f;
+}
+.lu-page .cc-root .cc-eyebrow, .lu-page .cc-root .cc-num, .lu-page .cc-root .cc-tile, .lu-page .cc-root .cc-toggle button,
+.lu-page .cc-root .cc-card-amount, .lu-page .cc-root .cc-card-title h4, .lu-page .cc-root .cc-legend-item, .lu-page .cc-root .cc-rating {
+  font-family: var(--lu-font-head);
+}
+.lu-page .cc-results-title h3 { font-family: var(--lu-font-body); }
