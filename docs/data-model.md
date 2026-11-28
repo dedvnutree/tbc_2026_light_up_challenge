@@ -67,6 +67,25 @@ Input (`Scenario`): transactions per tax year, number of tax years, timing (`all
 
 The output per tool is the total in EUR, the purchases, warnings and evidence. Tools come back in dataset order. The calculator shows costs and does not rank or recommend.
 
+## Estimating transactions from activity
+
+Most beginners don't know how many transactions a tool will count. The page can estimate the number from what the reader does ([`src/pricing/estimate.ts`](../src/pricing/estimate.ts)):
+
+| Activity | Counted as |
+|---|---|
+| Buys, sells, swaps on exchanges | 1 each |
+| Savings plan | 1 per run: weekly 52, every 2 weeks 26, monthly 12 a year |
+| Staking or interest rewards | 1 per payout and coin: daily 365, weekly 52, monthly 12 a year |
+| Transfers between own wallets and exchanges | 2 each (withdrawal and deposit) |
+| DeFi actions | 2 each (action and network fee) |
+| NFT buys and sales, margin and futures trades, airdrops and other income | 1 each |
+
+These are assumptions, shown to the reader. DeFi, NFT and futures activity also mark the matching feature as required. Example: one coin staked with daily payouts alone is 365 transactions, more than most entry tiers allow.
+
+## Features rarely change the price
+
+At the five tools, DeFi, NFT, margin/futures, WISO export and the German tax report have the same value in every paid plan, so requiring them cannot move a reader to another tier. They only decide whether a tool qualifies, and none is explicitly missing, only unconfirmed. The one feature that changes the price is automatic sync: CoinTracking's Starter plan has none (at 50 transactions, €39 becomes €129 with Pro), and Coinfox sells it as a €4.99 add-on. The result cards show each required feature as included, add-on, not confirmed or not available. No tool confirms a WISO export on its price page.
+
 ## What the data already shows
 
 Findings from the check on 2026-11-28. Details are in [worked-examples.md](worked-examples.md).

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import raw from "../data/price-plans.json";
 import { parseDataset } from "./pricing/model";
 import { CostCalculator } from "./ui/CostCalculator";
+import { ScoringComparison } from "./ui/ScoringComparison";
 import { LANGS, makeLabels, type Lang } from "./ui/i18n";
 
 const dataset = parseDataset(raw);
@@ -23,7 +24,8 @@ function initialLang(): Lang {
 
 export default function App() {
   const [lang, setLang] = useState<Lang>(initialLang);
-  const { t } = makeLabels(lang);
+  const L = makeLabels(lang);
+  const { t } = L;
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -63,6 +65,7 @@ export default function App() {
         <p className="lede">{t.lede}</p>
       </header>
       <CostCalculator dataset={dataset} lang={lang} />
+      <ScoringComparison dataset={dataset} L={L} />
       <footer className="page-foot">{t.footer}</footer>
     </main>
   );

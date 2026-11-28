@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "examples": "tsx scripts/worked-examples.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "scoring": "tsx scripts/scoring.ts"
   },
   "dependencies": {
     "react": "^19.1.0",
