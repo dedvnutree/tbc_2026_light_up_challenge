@@ -8,29 +8,35 @@
  */
 import type { Feature } from "./model";
 
-export const FREQUENCIES = ["daily", "weekly", "biweekly", "monthly"] as const;
+export const FREQUENCIES = ["daily", "weekly", "biweekly", "monthly", "yearly"] as const;
 export type Frequency = (typeof FREQUENCIES)[number];
-export const PER_YEAR: Record<Frequency, number> = { daily: 365, weekly: 52, biweekly: 26, monthly: 12 };
+export const PER_YEAR: Record<Frequency, number> = { daily: 365, weekly: 52, biweekly: 26, monthly: 12, yearly: 1 };
 
 export interface Activity {
-  /** Buys, sells and swaps on exchanges, per year */
+  /** Buys, sells and swaps on exchanges */
   trades: number;
+  tradesFrequency?: Frequency;
   /** Number of running savings plans */
   savingsPlans: number;
   savingsFrequency: Frequency;
   /** Coins that pay staking or interest rewards */
   rewardCoins: number;
   rewardFrequency: Frequency;
-  /** Moves between your own wallets and exchanges, per year */
+  /** Moves between your own wallets and exchanges */
   transfers: number;
-  /** On-chain swaps, liquidity and lending actions, per year */
+  transfersFrequency?: Frequency;
+  /** On-chain swaps, liquidity and lending actions */
   defiActions: number;
-  /** NFT buys and sales, per year */
+  defiFrequency?: Frequency;
+  /** NFT buys and sales */
   nftTrades: number;
-  /** Margin and futures trades, per year */
+  nftFrequency?: Frequency;
+  /** Margin and futures trades */
   derivativeTrades: number;
-  /** Airdrops, mining payouts and other one-off income, per year */
+  derivativeFrequency?: Frequency;
+  /** Airdrops, mining payouts and other income events */
   otherIncome: number;
+  otherIncomeFrequency?: Frequency;
 }
 
 /** How many entries one activity usually creates in a tax tool. */
@@ -52,16 +58,20 @@ export interface Estimate {
 
 const whole = (x: number) => (Number.isFinite(x) && x > 0 ? Math.floor(x) : 0);
 
+function annualCount(amount: number, frequency: Frequency = "yearly"): number {
+  return whole(amount) * PER_YEAR[frequency];
+}
+
 export function estimateTransactions(a: Activity): Estimate {
   const lines: Estimate["lines"] = [
-    { key: "trades", transactions: whole(a.trades) },
-    { key: "savingsPlans", transactions: whole(a.savingsPlans) * PER_YEAR[a.savingsFrequency] },
-    { key: "rewards", transactions: whole(a.rewardCoins) * PER_YEAR[a.rewardFrequency] },
-    { key: "transfers", transactions: whole(a.transfers) * COUNTING.transfer },
-    { key: "defi", transactions: whole(a.defiActions) * COUNTING.defiAction },
-    { key: "nft", transactions: whole(a.nftTrades) },
-    { key: "derivatives", transactions: whole(a.derivativeTrades) },
-    { key: "otherIncome", transactions: whole(a.otherIncome) },
+    { key: "trades", transactions: annualCount(a.trades, a.tradesFrequency) },
+    { key: "savingsPlans", transactions: annualCount(a.savingsPlans, a.savingsFrequency) },
+    { key: "rewards", transactions: annualCount(a.rewardCoins, a.rewardFrequency) },
+    { key: "transfers", transactions: annualCount(a.transfers, a.transfersFrequency) * COUNTING.transfer },
+    { key: "defi", transactions: annualCount(a.defiActions, a.defiFrequency) * COUNTING.defiAction },
+    { key: "nft", transactions: annualCount(a.nftTrades, a.nftFrequency) },
+    { key: "derivatives", transactions: annualCount(a.derivativeTrades, a.derivativeFrequency) },
+    { key: "otherIncome", transactions: annualCount(a.otherIncome, a.otherIncomeFrequency) },
   ];
   const impliedFeatures: Feature[] = [];
   if (whole(a.defiActions) > 0) impliedFeatures.push("defi");

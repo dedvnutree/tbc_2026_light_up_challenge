@@ -80,6 +80,8 @@ Most beginners don't know how many transactions a tool will count. The page can 
 | DeFi actions | 2 each (action and network fee) |
 | NFT buys and sales, margin and futures trades, airdrops and other income | 1 each |
 
+Each activity has its own frequency. Daily, weekly, biweekly, monthly and yearly counts are multiplied by 365, 52, 26, 12 and 1 to get annual totals.
+
 These are assumptions, shown to the reader. DeFi, NFT and futures activity also mark the matching feature as required. Example: one coin staked with daily payouts alone is 365 transactions, more than most entry tiers allow.
 
 ## Features rarely change the price

@@ -16,6 +16,39 @@ describe("transaction estimator", () => {
     expect(estimateTransactions({ ...none, savingsPlans: 2, savingsFrequency: "biweekly" }).total).toBe(52);
   });
 
+  it("annualizes each activity using its own frequency", () => {
+    const estimate = estimateTransactions({
+      trades: 2,
+      tradesFrequency: "daily",
+      savingsPlans: 3,
+      savingsFrequency: "yearly",
+      rewardCoins: 2,
+      rewardFrequency: "weekly",
+      transfers: 4,
+      transfersFrequency: "monthly",
+      defiActions: 5,
+      defiFrequency: "biweekly",
+      nftTrades: 6,
+      nftFrequency: "yearly",
+      derivativeTrades: 7,
+      derivativeFrequency: "weekly",
+      otherIncome: 8,
+      otherIncomeFrequency: "monthly",
+    });
+
+    expect(Object.fromEntries(estimate.lines.map(({ key, transactions }) => [key, transactions]))).toEqual({
+      trades: 730,
+      savingsPlans: 3,
+      rewards: 104,
+      transfers: 96,
+      defi: 260,
+      nft: 6,
+      derivatives: 364,
+      otherIncome: 96,
+    });
+    expect(estimate.total).toBe(1659);
+  });
+
   it("counts transfers and DeFi actions twice and derives the features they need", () => {
     const e = estimateTransactions({ ...none, transfers: 10, defiActions: 5, nftTrades: 2, derivativeTrades: 7 });
     expect(e.total).toBe(20 + 10 + 2 + 7);

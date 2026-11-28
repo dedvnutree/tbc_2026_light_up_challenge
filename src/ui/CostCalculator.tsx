@@ -225,7 +225,7 @@ export function CostCalculator({
               className={mode === "estimate" ? "is-on" : ""}
               onClick={() => {
                 // keep the reader's number: start the estimate with it as trades unless it already matches
-                if (mode !== "estimate" && estimate.total !== n) setActivity({ ...EMPTY_ACTIVITY, trades: n });
+                if (mode !== "estimate" && clamp(estimate.total) !== n) setActivity({ ...EMPTY_ACTIVITY, trades: n });
                 setMode("estimate");
               }}
             >
@@ -661,7 +661,8 @@ function featureState(tool: Tool, q: ToolQuote, f: Feature): FeatureState {
   return hasAddOn ? "addon" : "no";
 }
 
-type CountKey = Exclude<keyof Activity, "savingsFrequency" | "rewardFrequency">;
+type FrequencyKey = Extract<keyof Activity, `${string}Frequency`>;
+type CountKey = Exclude<keyof Activity, FrequencyKey>;
 
 /** A small dropdown in the calculator's own style (the native select menu can't be styled). */
 function FreqPicker({ value, onChange, label, L }: { value: Frequency; onChange: (f: Frequency) => void; label: string; L: Labels }) {
@@ -734,15 +735,15 @@ function Estimator({
   L: Labels;
 }) {
   const { t, num } = L;
-  const rows: { key: CountKey; label: string; freq?: "savingsFrequency" | "rewardFrequency"; freqLabel?: string }[] = [
-    { key: "trades", label: t.est.trades },
-    { key: "savingsPlans", label: t.est.savingsPlans, freq: "savingsFrequency", freqLabel: t.est.runs },
-    { key: "rewardCoins", label: t.est.rewardCoins, freq: "rewardFrequency", freqLabel: t.est.payout },
-    { key: "transfers", label: t.est.transfers },
-    { key: "defiActions", label: t.est.defiActions },
-    { key: "nftTrades", label: t.est.nftTrades },
-    { key: "derivativeTrades", label: t.est.derivativeTrades },
-    { key: "otherIncome", label: t.est.otherIncome },
+  const rows: { key: CountKey; label: string; frequency: FrequencyKey; frequencyLabel?: string }[] = [
+    { key: "trades", label: t.est.trades, frequency: "tradesFrequency" },
+    { key: "savingsPlans", label: t.est.savingsPlans, frequency: "savingsFrequency", frequencyLabel: t.est.runs },
+    { key: "rewardCoins", label: t.est.rewardCoins, frequency: "rewardFrequency", frequencyLabel: t.est.payout },
+    { key: "transfers", label: t.est.transfers, frequency: "transfersFrequency" },
+    { key: "defiActions", label: t.est.defiActions, frequency: "defiFrequency" },
+    { key: "nftTrades", label: t.est.nftTrades, frequency: "nftFrequency" },
+    { key: "derivativeTrades", label: t.est.derivativeTrades, frequency: "derivativeFrequency" },
+    { key: "otherIncome", label: t.est.otherIncome, frequency: "otherIncomeFrequency" },
   ];
   const shown = estimate.lines.filter((l) => l.transactions > 0);
   const top = shown.reduce<(typeof shown)[number] | null>((m, l) => (!m || l.transactions > m.transactions ? l : m), null);
@@ -786,19 +787,12 @@ function Estimator({
               setActivity((a) => ({ ...a, [r.key]: v }));
             }}
           />
-          {r.freq ? (
-            <FreqPicker
-              value={activity[r.freq]}
-              label={`${r.label}: ${r.freqLabel}`}
-              L={L}
-              onChange={(v) => {
-                const key = r.freq!;
-                setActivity((a) => ({ ...a, [key]: v }));
-              }}
-            />
-          ) : (
-            <span />
-          )}
+          <FreqPicker
+            value={activity[r.frequency] ?? "yearly"}
+            label={r.frequencyLabel ? `${r.label}: ${r.frequencyLabel}` : r.label}
+            L={L}
+            onChange={(frequency) => setActivity((a) => ({ ...a, [r.frequency]: frequency }))}
+          />
         </div>
       ))}
     </div>
