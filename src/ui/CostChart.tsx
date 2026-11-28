@@ -272,9 +272,12 @@ export function CostChart({ data, selectedN, onSelectN, costAt, costCaption, sel
             <feGaussianBlur stdDeviation="3.5" />
           </filter>
           <filter id={`cc-lineglow-${uid}`} x="-5%" y="-30%" width="110%" height="160%">
-            <feGaussianBlur in="SourceGraphic" stdDeviation="2.6" result="blur" />
+            <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blur" />
+            <feComponentTransfer in="blur" result="soft">
+              <feFuncA type="linear" slope="0.3" />
+            </feComponentTransfer>
             <feMerge>
-              <feMergeNode in="blur" />
+              <feMergeNode in="soft" />
               <feMergeNode in="SourceGraphic" />
             </feMerge>
           </filter>
@@ -367,7 +370,7 @@ export function CostChart({ data, selectedN, onSelectN, costAt, costCaption, sel
             if (v === null) return null;
             return (
               <g key={`head-${p.toolId}`} pointerEvents="none">
-                <circle cx={hx} cy={y(v)} r={9} filter={`url(#cc-glow-${uid})`} style={{ fill: `var(--series-${i + 1})`, opacity: 0.75 }} />
+                <circle cx={hx} cy={y(v)} r={8} filter={`url(#cc-glow-${uid})`} style={{ fill: `var(--series-${i + 1})`, opacity: 0.45 }} />
                 <circle cx={hx} cy={y(v)} r={4.5} className="cc-head" style={{ fill: `var(--series-${i + 1})` }} />
               </g>
             );
@@ -395,7 +398,7 @@ export function CostChart({ data, selectedN, onSelectN, costAt, costCaption, sel
           if (v === null || (highlight !== null && highlight !== p.toolId)) return null;
           return (
             <g key={`hit-${p.toolId}`} pointerEvents="none">
-              <circle cx={x(selectedN)} cy={y(v)} r={8} filter={`url(#cc-glow-${uid})`} style={{ fill: `var(--series-${i + 1})`, opacity: 0.6 }} />
+              <circle cx={x(selectedN)} cy={y(v)} r={7} filter={`url(#cc-glow-${uid})`} style={{ fill: `var(--series-${i + 1})`, opacity: 0.3 }} />
               <circle cx={x(selectedN)} cy={y(v)} r={4.5} className="cc-hit" style={{ fill: `var(--series-${i + 1})` }} />
             </g>
           );

@@ -540,7 +540,8 @@ function ResultCard({
 }) {
   const { t, eur, date, tr } = L;
   const tool = dataset.tools.find((x) => x.id === q.toolId)!;
-  const list = L.badges(q);
+  // VAT and currency notes stay in the sources and the header tooltip, not on every card
+  const list = L.badges(q).filter((b) => b.key !== "vat_unknown" && b.key !== "converted_currency");
   const style = { animationDelay: `${delay}ms`, "--c": `var(--series-${color})` } as CSSProperties;
   return (
     <li className={`cc-card cc-rise${q.status !== "ok" ? " is-off" : ""}`} style={style}>
@@ -662,6 +663,65 @@ function featureState(tool: Tool, q: ToolQuote, f: Feature): FeatureState {
 
 type CountKey = Exclude<keyof Activity, "savingsFrequency" | "rewardFrequency">;
 
+/** A small dropdown in the calculator's own style (the native select menu can't be styled). */
+function FreqPicker({ value, onChange, label, L }: { value: Frequency; onChange: (f: Frequency) => void; label: string; L: Labels }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const selectedRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    selectedRef.current?.focus();
+    const onDown = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+  return (
+    <div className="cc-pick" ref={ref}>
+      <button
+        type="button"
+        className={`cc-pick-btn${open ? " is-open" : ""}`}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`${label}: ${L.t.freq[value]}`}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <span>{L.t.freq[value]}</span>
+        <Svg d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" size={16} />
+      </button>
+      {open && (
+        <div className="cc-pick-list" role="menu" aria-label={label}>
+          {FREQUENCIES.map((f) => (
+            <button
+              key={f}
+              ref={f === value ? selectedRef : undefined}
+              type="button"
+              role="menuitemradio"
+              aria-checked={f === value}
+              className={f === value ? "is-on" : ""}
+              onClick={() => {
+                onChange(f);
+                setOpen(false);
+              }}
+            >
+              {L.t.freq[f]}
+              {f === value && <Svg d={ICON.check} size={15} />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Estimator({
   activity,
   setActivity,
@@ -727,21 +787,15 @@ function Estimator({
             }}
           />
           {r.freq ? (
-            <select
-              aria-label={`${r.label}: ${r.freqLabel}`}
+            <FreqPicker
               value={activity[r.freq]}
-              onChange={(e) => {
-                const v = e.target.value as Frequency;
+              label={`${r.label}: ${r.freqLabel}`}
+              L={L}
+              onChange={(v) => {
                 const key = r.freq!;
                 setActivity((a) => ({ ...a, [key]: v }));
               }}
-            >
-              {FREQUENCIES.map((f) => (
-                <option key={f} value={f}>
-                  {t.freq[f]}
-                </option>
-              ))}
-            </select>
+            />
           ) : (
             <span />
           )}

@@ -220,7 +220,7 @@ fieldset.cc-panel > legend.cc-eyebrow + * { clear: both; }
 }
 .cc-legend-item.is-dim { opacity: 0.45; }
 .cc-legend-static { cursor: default; background: none; }
-.cc-key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 10px currentColor; }
+.cc-key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
 .cc-key-dashed { width: 16px; height: 0; border-radius: 0; border-top: 2px dashed var(--text-muted); box-shadow: none; }
 .cc-chart svg { display: block; overflow: visible; }
 .cc-watermark {
@@ -235,7 +235,7 @@ fieldset.cc-panel > legend.cc-eyebrow + * { clear: both; }
 .cc-matrix-pill { fill: var(--surface-3); stroke: var(--border); }
 .cc-matrix-label { fill: var(--text-secondary); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
 .cc-area { pointer-events: none; }
-.cc-line { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.cc-line { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
 .cc-end { fill: var(--surface-1); stroke-width: 2; }
 .cc-series, .cc-chart g { transition: opacity 120ms; }
 .cc-series.is-dim, .cc-chart g.is-dim { opacity: 0.12; }
@@ -455,3 +455,29 @@ fieldset.cc-panel > legend.cc-eyebrow + * { clear: both; }
 
 .cc-error { margin: -4px 0 0; font-size: 12px; font-weight: 600; color: var(--critical); }
 .cc-n-input[aria-invalid="true"] { border-color: var(--critical); box-shadow: 0 0 0 3px color-mix(in srgb, var(--critical) 22%, transparent); }
+
+/* styled frequency picker */
+.cc-pick { position: relative; min-width: 0; }
+.cc-pick-btn {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 6px 8px 6px 10px; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--surface-1); color: var(--text-primary); font-size: 12.5px; text-align: left;
+  transition: border-color 150ms ease;
+}
+.cc-pick-btn:hover, .cc-pick-btn.is-open { border-color: var(--accent); }
+.cc-pick-btn svg { flex: none; color: var(--text-muted); transition: transform 160ms ease; }
+.cc-pick-btn.is-open svg { transform: rotate(180deg); }
+.cc-pick-list {
+  position: absolute; z-index: 40; top: calc(100% + 6px); right: 0; min-width: 100%; padding: 5px; display: grid; gap: 2px;
+  border-radius: 12px; border: 1px solid var(--border); background: var(--glass-bg);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);
+  animation: cc-tip-in 120ms ease both;
+}
+.cc-pick-list button {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
+  padding: 7px 10px; border: 0; border-radius: 8px; background: none;
+  color: var(--text-secondary); font-size: 12.5px; text-align: left; white-space: nowrap;
+}
+.cc-pick-list button:hover, .cc-pick-list button:focus-visible { background: var(--surface-3); color: var(--text-primary); outline: none; }
+.cc-pick-list button.is-on { color: var(--text-primary); font-weight: 700; }
+.cc-pick-list button.is-on svg { color: var(--accent); }
