@@ -643,10 +643,6 @@
       ],
       "excluded": [
         {
-          "name": "Blockpit Plus (59 €/Jahr)",
-          "reason": "Zusatz-Abo ohne Steuerreport"
-        },
-        {
           "name": "Expert Check (99 €) und Expert Service (199 €/Stunde)",
           "reason": "Service-Leistungen, nicht der Preis des Steuerreports"
         },
@@ -669,7 +665,7 @@
             "defi": true,
             "nft": true,
             "portfolio_tracking": true,
-            "api_sync": true,
+            "api_sync": false,
             "tax_advisor": false,
             "wiso_export": true,
             "german_tax_report": true
@@ -715,6 +711,12 @@
               "url": "https://lightupkryptos.de/vergleiche/steuertools/",
               "checkedAt": "2026-11-28",
               "note": "Übersichtstabelle des LIGHT UP-Vergleichs"
+            },
+            {
+              "fact": "Tägliche automatische Synchronisierung nur mit Blockpit Plus",
+              "status": "observed",
+              "url": "https://www.blockpit.io/de-de/preise",
+              "checkedAt": "2026-11-28"
             }
           ],
           "note": "Bereits gezahlte Beträge werden beim Upgrade zu 100 % angerechnet (Doku)."
@@ -732,7 +734,7 @@
             "defi": true,
             "nft": true,
             "portfolio_tracking": true,
-            "api_sync": true,
+            "api_sync": false,
             "tax_advisor": false,
             "wiso_export": true,
             "german_tax_report": true
@@ -769,6 +771,12 @@
               "url": "https://lightupkryptos.de/vergleiche/steuertools/",
               "checkedAt": "2026-11-28",
               "note": "Übersichtstabelle des LIGHT UP-Vergleichs"
+            },
+            {
+              "fact": "Tägliche automatische Synchronisierung nur mit Blockpit Plus",
+              "status": "observed",
+              "url": "https://www.blockpit.io/de-de/preise",
+              "checkedAt": "2026-11-28"
             }
           ]
         },
@@ -785,7 +793,7 @@
             "defi": true,
             "nft": true,
             "portfolio_tracking": true,
-            "api_sync": true,
+            "api_sync": false,
             "tax_advisor": false,
             "wiso_export": true,
             "german_tax_report": true
@@ -822,6 +830,12 @@
               "url": "https://lightupkryptos.de/vergleiche/steuertools/",
               "checkedAt": "2026-11-28",
               "note": "Übersichtstabelle des LIGHT UP-Vergleichs"
+            },
+            {
+              "fact": "Tägliche automatische Synchronisierung nur mit Blockpit Plus",
+              "status": "observed",
+              "url": "https://www.blockpit.io/de-de/preise",
+              "checkedAt": "2026-11-28"
             }
           ]
         },
@@ -838,7 +852,7 @@
             "defi": true,
             "nft": true,
             "portfolio_tracking": true,
-            "api_sync": true,
+            "api_sync": false,
             "tax_advisor": false,
             "wiso_export": true,
             "german_tax_report": true
@@ -875,6 +889,12 @@
               "url": "https://lightupkryptos.de/vergleiche/steuertools/",
               "checkedAt": "2026-11-28",
               "note": "Übersichtstabelle des LIGHT UP-Vergleichs"
+            },
+            {
+              "fact": "Tägliche automatische Synchronisierung nur mit Blockpit Plus",
+              "status": "observed",
+              "url": "https://www.blockpit.io/de-de/preise",
+              "checkedAt": "2026-11-28"
             }
           ]
         },
@@ -891,7 +911,7 @@
             "defi": true,
             "nft": true,
             "portfolio_tracking": true,
-            "api_sync": true,
+            "api_sync": false,
             "tax_advisor": false,
             "wiso_export": true,
             "german_tax_report": true
@@ -929,6 +949,35 @@
               "url": "https://lightupkryptos.de/vergleiche/steuertools/",
               "checkedAt": "2026-11-28",
               "note": "Übersichtstabelle des LIGHT UP-Vergleichs"
+            },
+            {
+              "fact": "Tägliche automatische Synchronisierung nur mit Blockpit Plus",
+              "status": "observed",
+              "url": "https://www.blockpit.io/de-de/preise",
+              "checkedAt": "2026-11-28"
+            }
+          ]
+        }
+      ],
+      "addOns": [
+        {
+          "id": "plus",
+          "name": "Blockpit Plus",
+          "price": {
+            "amount": 59,
+            "currency": "EUR"
+          },
+          "provides": [
+            "api_sync"
+          ],
+          "evidence": [
+            {
+              "fact": "Blockpit Plus 59 € pro Jahr: tägliche automatische Synchronisierung",
+              "status": "observed",
+              "url": "https://www.blockpit.io/de-de/preise",
+              "quote": "pro Jahr. Jederzeit kündbar zum Laufzeitende.",
+              "checkedAt": "2026-11-28",
+              "note": "Im Rechner einmal pro Kauf angesetzt"
             }
           ]
         }
@@ -1629,13 +1678,12 @@
           "offers": [
             {
               "id": "hodler-1y",
-              "billing": "subscription",
-              "termMonths": 12,
+              "billing": "per_tax_year",
               "price": {
                 "amount": 79,
                 "currency": "USD"
               },
-              "coverage": "all_tax_years_while_active",
+              "coverage": "single_tax_year",
               "evidence": [
                 {
                   "fact": "Hodler 79 $/Jahr, 100 Transaktionen, Steuerberichte für alle Jahre",
@@ -1662,6 +1710,13 @@
               "url": "https://lightupkryptos.de/vergleiche/steuertools/",
               "checkedAt": "2026-11-28",
               "note": "Übersichtstabelle des LIGHT UP-Vergleichs"
+            },
+            {
+              "fact": "Hilfe-Center: jedes Steuerjahr ein eigener Plan",
+              "status": "from_docs",
+              "url": "https://help.coinpanda.io/en/articles/5011400-coinpanda-pricing",
+              "checkedAt": "2026-11-28",
+              "note": "Wir rechnen mit der strengeren Regel: ein Kauf pro Steuerjahr"
             }
           ]
         },
@@ -1686,13 +1741,12 @@
           "offers": [
             {
               "id": "trader-1y",
-              "billing": "subscription",
-              "termMonths": 12,
+              "billing": "per_tax_year",
               "price": {
                 "amount": 149,
                 "currency": "USD"
               },
-              "coverage": "all_tax_years_while_active",
+              "coverage": "single_tax_year",
               "evidence": [
                 {
                   "fact": "Trader 149 $/Jahr, 1.000 Transaktionen",
@@ -1717,6 +1771,13 @@
               "url": "https://lightupkryptos.de/vergleiche/steuertools/",
               "checkedAt": "2026-11-28",
               "note": "Übersichtstabelle des LIGHT UP-Vergleichs"
+            },
+            {
+              "fact": "Hilfe-Center: jedes Steuerjahr ein eigener Plan",
+              "status": "from_docs",
+              "url": "https://help.coinpanda.io/en/articles/5011400-coinpanda-pricing",
+              "checkedAt": "2026-11-28",
+              "note": "Wir rechnen mit der strengeren Regel: ein Kauf pro Steuerjahr"
             }
           ]
         },
@@ -1741,13 +1802,12 @@
           "offers": [
             {
               "id": "pro-1y",
-              "billing": "subscription",
-              "termMonths": 12,
+              "billing": "per_tax_year",
               "price": {
                 "amount": 289,
                 "currency": "USD"
               },
-              "coverage": "all_tax_years_while_active",
+              "coverage": "single_tax_year",
               "evidence": [
                 {
                   "fact": "Pro 289 $/Jahr auf der deutschen Seite",
@@ -1772,6 +1832,13 @@
               "url": "https://lightupkryptos.de/vergleiche/steuertools/",
               "checkedAt": "2026-11-28",
               "note": "Übersichtstabelle des LIGHT UP-Vergleichs"
+            },
+            {
+              "fact": "Hilfe-Center: jedes Steuerjahr ein eigener Plan",
+              "status": "from_docs",
+              "url": "https://help.coinpanda.io/en/articles/5011400-coinpanda-pricing",
+              "checkedAt": "2026-11-28",
+              "note": "Wir rechnen mit der strengeren Regel: ein Kauf pro Steuerjahr"
             }
           ]
         },
@@ -1802,13 +1869,12 @@
           "offers": [
             {
               "id": "satoshi-1y",
-              "billing": "subscription",
-              "termMonths": 12,
+              "billing": "per_tax_year",
               "price": {
                 "amount": 499,
                 "currency": "USD"
               },
-              "coverage": "all_tax_years_while_active",
+              "coverage": "single_tax_year",
               "evidence": [
                 {
                   "fact": "Satoshi 499 $/Jahr auf der deutschen Seite",
@@ -1840,6 +1906,13 @@
               "url": "https://lightupkryptos.de/vergleiche/steuertools/",
               "checkedAt": "2026-11-28",
               "note": "Übersichtstabelle des LIGHT UP-Vergleichs"
+            },
+            {
+              "fact": "Hilfe-Center: jedes Steuerjahr ein eigener Plan",
+              "status": "from_docs",
+              "url": "https://help.coinpanda.io/en/articles/5011400-coinpanda-pricing",
+              "checkedAt": "2026-11-28",
+              "note": "Wir rechnen mit der strengeren Regel: ein Kauf pro Steuerjahr"
             }
           ]
         }

@@ -26,6 +26,7 @@ export interface Messages {
   dataNote: string | null;
 
   nLabel: string;
+  nTooHigh: (max: string) => string;
   sliderLabel: string;
   presetsLabel: string;
   countHint: string;
@@ -167,6 +168,7 @@ const DE: Messages = {
   dataNote: null,
 
   nLabel: "Wie viele Transaktionen hast du pro Steuerjahr?",
+  nTooHigh: (max) => `Höchstens ${max} Transaktionen. Bitte gib eine kleinere Zahl ein.`,
   sliderLabel: "Transaktionen pro Steuerjahr (Schieberegler)",
   presetsLabel: "Beispiele",
   countHint:
@@ -371,6 +373,7 @@ const EN: Messages = {
     "English translation for the team. The website version is German. Quotes from the price pages stay in their original language.",
 
   nLabel: "How many transactions do you have per tax year?",
+  nTooHigh: (max) => `At most ${max} transactions. Please enter a smaller number.`,
   sliderLabel: "Transactions per tax year (slider)",
   presetsLabel: "Examples",
   countHint:

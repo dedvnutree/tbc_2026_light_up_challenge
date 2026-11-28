@@ -67,7 +67,8 @@ export interface Purchase {
   transactionsNeeded: number;
   unitPriceEur: number;
   overLimitEurPerUnit: number;
-  addOnsEurPerUnit: number;
+  /** Add-ons, paid once per purchase (not per tax-year report). */
+  addOnsEur: number;
   subtotalEur: number;
 }
 
@@ -192,7 +193,7 @@ export function quoteTool(tool: Tool, scenario: Scenario, fx: FxRate[] = []): To
         if (!over) continue;
         const unit = toEur(offer.price, fx).eur;
         const addOnsEur = features.addOns.reduce((a, x) => a + toEur(x.price, fx).eur, 0);
-        const cost = quantity * (unit + over.eur + addOnsEur);
+        const cost = quantity * (unit + over.eur) + addOnsEur;
         const total = cost + best[i + m];
         if (total < best[i] - 1e-9) {
           best[i] = total;
@@ -215,7 +216,7 @@ export function quoteTool(tool: Tool, scenario: Scenario, fx: FxRate[] = []): To
               transactionsNeeded: needed,
               unitPriceEur: round2(unit),
               overLimitEurPerUnit: round2(over.eur),
-              addOnsEurPerUnit: round2(addOnsEur),
+              addOnsEur: round2(addOnsEur),
               subtotalEur: round2(cost),
             },
           };

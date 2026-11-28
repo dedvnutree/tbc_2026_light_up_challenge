@@ -12,7 +12,7 @@ Hinweise: `vat_unknown` = Seite sagt nicht, ob MwSt enthalten ist · `converted_
 | Blockpit | 49,00 € | Steuerbericht Small (pro Steuerjahr) | vat_unknown |
 | Coinfox | 29,99 € | Basic (pro Steuerjahr) | weak_evidence:estimated, vat_unknown |
 | Divly | 39,00 € | Essentials (bis 100) (pro Steuerjahr) | vat_unknown |
-| Coinpanda | 72,10 € | Hodler (Abo 12 Monate) | converted_currency, vat_unknown |
+| Coinpanda | 72,10 € | Hodler (pro Steuerjahr) | converted_currency, vat_unknown |
 
 ### 800 Transaktionen, 1 Steuerjahr
 
@@ -22,7 +22,7 @@ Hinweise: `vat_unknown` = Seite sagt nicht, ob MwSt enthalten ist · `converted_
 | Blockpit | 99,00 € | Steuerbericht Medium (pro Steuerjahr) | vat_unknown |
 | Coinfox | 79,99 € | Pro (pro Steuerjahr) | weak_evidence:estimated, vat_unknown |
 | Divly | 99,00 € | Essentials (bis 1.000) (pro Steuerjahr) | vat_unknown |
-| Coinpanda | 135,99 € | Trader (Abo 12 Monate) | converted_currency, vat_unknown |
+| Coinpanda | 135,99 € | Trader (pro Steuerjahr) | converted_currency, vat_unknown |
 
 ### 5.000 Transaktionen, 1 Steuerjahr
 
@@ -32,7 +32,7 @@ Hinweise: `vat_unknown` = Seite sagt nicht, ob MwSt enthalten ist · `converted_
 | Blockpit | 229,00 € | Steuerbericht X-Large (pro Steuerjahr) | vat_unknown |
 | Coinfox | 299,99 € | Enterprise (pro Steuerjahr) | vat_unknown |
 | Divly | 199,00 € | Essentials (bis 10.000) (pro Steuerjahr) | vat_unknown |
-| Coinpanda | 455,42 € | Satoshi (Abo 12 Monate) | converted_currency, vat_unknown |
+| Coinpanda | 455,42 € | Satoshi (pro Steuerjahr) | converted_currency, vat_unknown |
 
 ### 800 Transaktionen pro Jahr, 3 Steuerjahre auf einmal nachholen
 
@@ -42,7 +42,7 @@ Hinweise: `vat_unknown` = Seite sagt nicht, ob MwSt enthalten ist · `converted_
 | Blockpit | 297,00 € | 3 × Steuerbericht Medium (pro Steuerjahr) | vat_unknown |
 | Coinfox | 239,97 € | 3 × Pro (pro Steuerjahr) | weak_evidence:estimated, vat_unknown |
 | Divly | 297,00 € | 3 × Essentials (bis 1.000) (pro Steuerjahr) | vat_unknown |
-| Coinpanda | 135,99 € | Trader (Abo 12 Monate) | converted_currency, vat_unknown |
+| Coinpanda | 407,96 € | 3 × Trader (pro Steuerjahr) | converted_currency, vat_unknown |
 
 ### 800 Transaktionen pro Jahr, 3 Jahre lang jedes Jahr abgeben
 
@@ -52,7 +52,7 @@ Hinweise: `vat_unknown` = Seite sagt nicht, ob MwSt enthalten ist · `converted_
 | Blockpit | 297,00 € | 3 × Steuerbericht Medium (pro Steuerjahr) | vat_unknown |
 | Coinfox | 239,97 € | 3 × Pro (pro Steuerjahr) | weak_evidence:estimated, vat_unknown |
 | Divly | 297,00 € | 3 × Essentials (bis 1.000) (pro Steuerjahr) | vat_unknown |
-| Coinpanda | 407,96 € | 3 × Trader (Abo 12 Monate) | converted_currency, vat_unknown |
+| Coinpanda | 407,96 € | 3 × Trader (pro Steuerjahr) | converted_currency, vat_unknown |
 
 ### 300 Transaktionen, 1 Steuerjahr (zwischen den Matrix-Punkten)
 
@@ -62,7 +62,7 @@ Hinweise: `vat_unknown` = Seite sagt nicht, ob MwSt enthalten ist · `converted_
 | Blockpit | 99,00 € | Steuerbericht Medium (pro Steuerjahr) | vat_unknown |
 | Coinfox | 79,99 € | Pro (pro Steuerjahr) | weak_evidence:estimated, vat_unknown |
 | Divly | 99,00 € | Essentials (bis 1.000) (pro Steuerjahr) | vat_unknown |
-| Coinpanda | 135,99 € | Trader (Abo 12 Monate) | converted_currency, vat_unknown |
+| Coinpanda | 135,99 € | Trader (pro Steuerjahr) | converted_currency, vat_unknown |
 
 ### 3.000 Transaktionen, 1 Steuerjahr (zwischen den Matrix-Punkten)
 
@@ -72,5 +72,5 @@ Hinweise: `vat_unknown` = Seite sagt nicht, ob MwSt enthalten ist · `converted_
 | Blockpit | 149,00 € | Steuerbericht Large (pro Steuerjahr) | vat_unknown |
 | Coinfox | 299,99 € | Enterprise (pro Steuerjahr) | vat_unknown |
 | Divly | 199,00 € | Essentials (bis 10.000) (pro Steuerjahr) | vat_unknown |
-| Coinpanda | 263,76 € | Pro (Abo 12 Monate) | converted_currency, vat_unknown |
+| Coinpanda | 263,76 € | Pro (pro Steuerjahr) | converted_currency, vat_unknown |
 

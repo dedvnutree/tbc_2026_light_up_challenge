@@ -100,7 +100,8 @@ Findings from the check on 2026-11-28. Details are in [worked-examples.md](worke
 ## Assumptions and limits
 
 - The same number of transactions every year. Upgrades during a year (pay the difference, as at Blockpit and Coinpanda) are not modelled. The calculator assumes you buy the right tier at the start.
-- Coinpanda is modelled as on its German page, which is what a German reader sees: annual plans for all years, Pro $289, Satoshi $499, converted at the ECB rate. The English page and the help center differ (Pro $249, Satoshi $389, a separate plan per tax year); this is kept as a note in the sources, not shown as a warning.
+- Coinpanda uses the German page's prices (Pro $289, Satoshi $499, converted at the ECB rate) and the help center's billing rule: one purchase per tax year. The German page also says "/year" and "tax reports for all years"; we use the stricter reading, so catching up on several years is not underpriced. The English page's lower prices stay as a note in the sources.
+- Blockpit's daily automatic sync needs Blockpit Plus (€59 a year), modelled as an add-on. Add-ons are paid once per purchase, not once per tax-year report.
 - Coinfox's per-tax-year billing for Basic, Standard and Pro is inferred (`estimated`). Only Enterprise states it.
 - Expert and service packages (Divly Experten-Check, Blockpit Expert Service, Coinfox Rundum-Sorglos) are excluded. They buy a service, not a report.
 

@@ -127,6 +127,9 @@
     "LIGHT UP-Test: NFTs und DeFi ja, WISO-Integration nein, Steuerbericht gut": "LIGHT UP test: NFTs and DeFi yes, WISO integration no, tax report good",
     "LIGHT UP-Test: WISO-Integration ja, automatische Synchronisation nein": "LIGHT UP test: WISO integration yes, automatic sync no",
     "LIGHT UP-Test: NFTs und DeFi ja, WISO-Integration nein, Steuerbericht mittel": "LIGHT UP test: NFTs and DeFi yes, WISO integration no, tax report medium",
-    "Übersichtstabelle des LIGHT UP-Vergleichs": "Overview table of the LIGHT UP comparison"
+    "Übersichtstabelle des LIGHT UP-Vergleichs": "Overview table of the LIGHT UP comparison",
+    "Wir rechnen mit der strengeren Regel: ein Kauf pro Steuerjahr": "We use the stricter rule: one purchase per tax year",
+    "Tägliche automatische Synchronisierung nur mit Blockpit Plus": "Daily automatic sync only with Blockpit Plus",
+    "Blockpit Plus 59 € pro Jahr: tägliche automatische Synchronisierung": "Blockpit Plus €59 a year: daily automatic sync"
   }
 }

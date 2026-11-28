@@ -12,7 +12,9 @@ const PRESETS = [50, 300, 800, 3_000, 5_000];
 const SLIDER_STEPS = 1000;
 const toSlider = (n: number) => Math.round((Math.log10(n / X_MIN) / Math.log10(X_MAX / X_MIN)) * SLIDER_STEPS);
 const fromSlider = (v: number) => Math.round(X_MIN * Math.pow(X_MAX / X_MIN, v / SLIDER_STEPS));
-const clamp = (n: number) => Math.min(X_MAX, Math.max(1, Math.round(n)));
+/** Highest number the field accepts; the calculation itself has no limit. */
+const INPUT_MAX = 10_000_000;
+const clamp = (n: number) => Math.min(INPUT_MAX, Math.max(1, Math.round(n)));
 /** Digits only, without leading zeros ("05" → "5"), so number fields never show "0800". */
 const digitsOnly = (raw: string) => raw.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -112,6 +114,7 @@ export function CostCalculator({
 
   const [n, setN] = useState(initialTransactions);
   const [nText, setNText] = useState(String(initialTransactions));
+  const [tooHigh, setTooHigh] = useState(false);
   const [taxYears, setTaxYears] = useState(1);
   const [prior, setPrior] = useState(0);
   const [timing, setTiming] = useState<Scenario["timing"]>("all_at_once");
@@ -248,13 +251,19 @@ export function CostCalculator({
                   autoComplete="off"
                   value={nText}
                   onFocus={(e) => e.currentTarget.select()}
+                  aria-invalid={tooHigh}
+                  aria-describedby={tooHigh ? "cc-n-error" : undefined}
                   onChange={(e) => {
                     const d = digitsOnly(e.target.value);
                     setNText(d);
                     const v = Number(d);
-                    if (d && v >= 1) setN(clamp(v));
+                    setTooHigh(v > INPUT_MAX);
+                    if (d && v >= 1 && v <= INPUT_MAX) setN(Math.round(v));
                   }}
-                  onBlur={() => setNText(String(n))}
+                  onBlur={() => {
+                    setNText(String(n));
+                    setTooHigh(false);
+                  }}
                   onKeyDown={(e) => {
                     if (reveal && e.key === "Enter") onCalculate();
                   }}
@@ -265,11 +274,16 @@ export function CostCalculator({
                   type="range"
                   min={0}
                   max={SLIDER_STEPS}
-                  value={toSlider(Math.max(X_MIN, n))}
-                  style={{ "--fill": `${(toSlider(Math.max(X_MIN, n)) / SLIDER_STEPS) * 100}%` } as CSSProperties}
+                  value={Math.min(SLIDER_STEPS, toSlider(Math.max(X_MIN, n)))}
+                  style={{ "--fill": `${(Math.min(SLIDER_STEPS, toSlider(Math.max(X_MIN, n))) / SLIDER_STEPS) * 100}%` } as CSSProperties}
                   onChange={(e) => setBoth(fromSlider(Number(e.target.value)))}
                 />
               </div>
+              {tooHigh && (
+                <p id="cc-n-error" className="cc-error" role="alert">
+                  {t.nTooHigh(num(INPUT_MAX))}
+                </p>
+              )}
               <div className="cc-nums" role="group" aria-label={t.presetsLabel}>
                 {PRESETS.map((p) => (
                   <button key={p} type="button" className={`cc-num${p === n ? " is-on" : ""}`} onClick={() => setBoth(p)}>

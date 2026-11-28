@@ -452,3 +452,6 @@ fieldset.cc-panel > legend.cc-eyebrow + * { clear: both; }
 .cc-badge { font-size: 10.5px; padding: 2px 6px; }
 .cc-badge em { font-style: normal; }
 .cc-sources summary { font-size: 11px; }
+
+.cc-error { margin: -4px 0 0; font-size: 12px; font-weight: 600; color: var(--critical); }
+.cc-n-input[aria-invalid="true"] { border-color: var(--critical); box-shadow: 0 0 0 3px color-mix(in srgb, var(--critical) 22%, transparent); }
