@@ -1,0 +1,420 @@
+{
+  "schemaVersion": "1.0",
+  "market": "DE",
+  "checkedAt": "2026-11-28",
+  "checkedBy": "Hackathon team, Track 3 Focus A (agents + manual browser check)",
+  "fxRates": [
+    {
+      "from": "USD",
+      "to": "EUR",
+      "rate": 0.91266,
+      "date": "2026-11-27",
+      "source": "https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A"
+    }
+  ],
+  "tools": [
+    {
+      "id": "cointracking",
+      "name": "CoinTracking",
+      "pricingPageUrl": "https://cointracking.info/de/preise/",
+      "vatIncluded": null,
+      "notVerified": [
+        "Ob die EUR-Preise die deutsche MwSt enthalten",
+        "WISO-Export und deutscher Steuerreport je Plan",
+        "Margin/Futures je Plan",
+        "Was genau beim Erreichen des Limits passiert (Doku beschreibt nur Downgrades)"
+      ],
+      "excluded": [
+        { "name": "Black-Friday-Aktion (bis zu 50 %)", "reason": "Befristete Aktion; der Rechner nutzt reguläre Preise" },
+        { "name": "Corporate-Paket (1.599 €/Jahr)", "reason": "Für Steuerberater und Firmen, nicht für Privatpersonen" }
+      ],
+      "plans": [
+        {
+          "id": "free", "name": "Free", "transactionLimit": 200, "limitScope": "account_total",
+          "overLimit": { "kind": "upgrade_required" },
+          "features": { "tax_report_download": false, "portfolio_tracking": true, "api_sync": false },
+          "offers": [
+            { "id": "free", "billing": "free", "price": { "amount": 0, "currency": "EUR" }, "coverage": "all_tax_years_forever",
+              "evidence": [{ "fact": "Free: nur Portfolio-Ansicht", "status": "observed", "url": "https://cointracking.info/de/preise/", "quote": "Portfolio view only", "checkedAt": "2026-11-28" }] }
+          ],
+          "evidence": [{ "fact": "Free ohne Steuerreport", "status": "from_docs", "url": "https://cointracking.freshdesk.com/en/support/solutions/articles/29000047436-cointracking-membership-model-detailed-faq", "quote": "No tax report access.", "checkedAt": "2026-11-28" }]
+        },
+        {
+          "id": "starter", "name": "Starter", "transactionLimit": 200, "limitScope": "account_total",
+          "overLimit": { "kind": "upgrade_required" },
+          "features": { "tax_report_download": true, "defi": true, "nft": true, "previous_years": true, "portfolio_tracking": true, "api_sync": false },
+          "offers": [
+            { "id": "starter-1y", "billing": "subscription", "termMonths": 12, "price": { "amount": 39, "currency": "EUR" }, "coverage": "all_tax_years_while_active",
+              "evidence": [{ "fact": "Starter 1 Jahr 39 €", "status": "observed", "url": "https://cointracking.info/de/preise/", "quote": "Starter $49 / €39, 200 transactions", "checkedAt": "2026-11-28" }] },
+            { "id": "starter-2y", "billing": "subscription", "termMonths": 24, "price": { "amount": 69, "currency": "EUR" }, "coverage": "all_tax_years_while_active",
+              "evidence": [{ "fact": "Starter 2 Jahre 69 €", "status": "from_docs", "url": "https://cointracking.freshdesk.com/en/support/solutions/articles/29000047436-cointracking-membership-model-detailed-faq", "quote": "Starter $49 / €39 | $79 / €69 | $249 / €199", "checkedAt": "2026-11-28" }] },
+            { "id": "starter-lifetime", "billing": "lifetime", "price": { "amount": 199, "currency": "EUR" }, "coverage": "all_tax_years_forever",
+              "evidence": [{ "fact": "Starter Lifetime 199 €", "status": "from_docs", "url": "https://cointracking.freshdesk.com/en/support/solutions/articles/29000047436-cointracking-membership-model-detailed-faq", "quote": "Starter $49 / €39 | $79 / €69 | $249 / €199", "checkedAt": "2026-11-28" }] }
+          ],
+          "evidence": [
+            { "fact": "Limit zählt alle Transaktionen im Konto", "status": "from_docs", "url": "https://cointracking.freshdesk.com/en/support/solutions/articles/29000047436-cointracking-membership-model-detailed-faq", "quote": "total number of transactions ever recorded in your account", "checkedAt": "2026-11-28" },
+            { "fact": "Alle Pläne decken jedes Steuerjahr ab", "status": "observed", "url": "https://cointracking.info/de/preise/", "quote": "alle Pläne decken jedes Steuerjahr ab", "checkedAt": "2026-11-28" }
+          ]
+        },
+        {
+          "id": "pro", "name": "Pro", "transactionLimit": 3500, "limitScope": "account_total",
+          "overLimit": { "kind": "upgrade_required" },
+          "features": { "tax_report_download": true, "defi": true, "nft": true, "previous_years": true, "portfolio_tracking": true, "api_sync": true },
+          "offers": [
+            { "id": "pro-1y", "billing": "subscription", "termMonths": 12, "price": { "amount": 129, "currency": "EUR" }, "coverage": "all_tax_years_while_active",
+              "evidence": [{ "fact": "Pro 1 Jahr 129 €", "status": "from_docs", "url": "https://cointracking.freshdesk.com/en/support/solutions/articles/29000047436-cointracking-membership-model-detailed-faq", "quote": "Pro $169 / €129 | $259 / €209 | $749 / €569", "checkedAt": "2026-11-28" }] },
+            { "id": "pro-2y", "billing": "subscription", "termMonths": 24, "price": { "amount": 209, "currency": "EUR" }, "coverage": "all_tax_years_while_active",
+              "evidence": [{ "fact": "Pro 2 Jahre 209 €", "status": "from_docs", "url": "https://cointracking.freshdesk.com/en/support/solutions/articles/29000047436-cointracking-membership-model-detailed-faq", "quote": "Pro $169 / €129 | $259 / €209 | $749 / €569", "checkedAt": "2026-11-28" }] },
+            { "id": "pro-lifetime", "billing": "lifetime", "price": { "amount": 569, "currency": "EUR" }, "coverage": "all_tax_years_forever",
+              "evidence": [{ "fact": "Pro Lifetime 569 €", "status": "from_docs", "url": "https://cointracking.freshdesk.com/en/support/solutions/articles/29000047436-cointracking-membership-model-detailed-faq", "quote": "Pro $169 / €129 | $259 / €209 | $749 / €569", "checkedAt": "2026-11-28" }] }
+          ],
+          "evidence": [{ "fact": "Pro: 3.500 Transaktionen im Konto, Auto-Sync", "status": "from_docs", "url": "https://cointracking.freshdesk.com/en/support/solutions/articles/29000047436-cointracking-membership-model-detailed-faq", "checkedAt": "2026-11-28" }]
+        },
+        {
+          "id": "expert-s", "name": "Expert S", "transactionLimit": 20000, "limitScope": "account_total",
+          "overLimit": { "kind": "upgrade_required" },
+          "features": { "tax_report_download": true, "defi": true, "nft": true, "previous_years": true, "portfolio_tracking": true, "api_sync": true },
+          "offers": [
+            { "id": "expert-s-1y", "billing": "subscription", "termMonths": 12, "price": { "amount": 219, "currency": "EUR" }, "coverage": "all_tax_years_while_active",
+              "evidence": [{ "fact": "Expert S 1 Jahr 219 €", "status": "from_docs", "url": "https://cointracking.freshdesk.com/en/support/solutions/articles/29000047436-cointracking-membership-model-detailed-faq", "quote": "Expert S $259 / €219 | $399 / €329 | $1,199 / €969", "checkedAt": "2026-11-28" }] },
+            { "id": "expert-s-2y", "billing": "subscription", "termMonths": 24, "price": { "amount": 329, "currency": "EUR" }, "coverage": "all_tax_years_while_active",
+              "evidence": [{ "fact": "Expert S 2 Jahre 329 €", "status": "from_docs", "url": "https://cointracking.freshdesk.com/en/support/solutions/articles/29000047436-cointracking-membership-model-detailed-faq", "checkedAt": "2026-11-28" }] },
+            { "id": "expert-s-lifetime", "billing": "lifetime", "price": { "amount": 969, "currency": "EUR" }, "coverage": "all_tax_years_forever",
+              "evidence": [{ "fact": "Expert S Lifetime 969 €", "status": "from_docs", "url": "https://cointracking.freshdesk.com/en/support/solutions/articles/29000047436-cointracking-membership-model-detailed-faq", "checkedAt": "2026-11-28" }] }
+          ],
+          "evidence": [{ "fact": "Expert S: 20.000 Transaktionen im Konto", "status": "from_docs", "url": "https://cointracking.freshdesk.com/en/support/solutions/articles/29000047436-cointracking-membership-model-detailed-faq", "checkedAt": "2026-11-28" }]
+        },
+        {
+          "id": "expert-m", "name": "Expert M", "transactionLimit": 50000, "limitScope": "account_total",
+          "overLimit": { "kind": "upgrade_required" },
+          "features": { "tax_report_download": true, "defi": true, "nft": true, "previous_years": true, "portfolio_tracking": true, "api_sync": true },
+          "offers": [
+            { "id": "expert-m-1y", "billing": "subscription", "termMonths": 12, "price": { "amount": 289, "currency": "EUR" }, "coverage": "all_tax_years_while_active",
+              "evidence": [{ "fact": "Expert M 1 Jahr 289 €", "status": "from_docs", "url": "https://cointracking.freshdesk.com/en/support/solutions/articles/29000047436-cointracking-membership-model-detailed-faq", "quote": "Expert M $349 / €289 | $539 / €439 | $1,599 / €1,399", "checkedAt": "2026-11-28" }] },
+            { "id": "expert-m-2y", "billing": "subscription", "termMonths": 24, "price": { "amount": 439, "currency": "EUR" }, "coverage": "all_tax_years_while_active",
+              "evidence": [{ "fact": "Expert M 2 Jahre 439 €", "status": "from_docs", "url": "https://cointracking.freshdesk.com/en/support/solutions/articles/29000047436-cointracking-membership-model-detailed-faq", "checkedAt": "2026-11-28" }] },
+            { "id": "expert-m-lifetime", "billing": "lifetime", "price": { "amount": 1399, "currency": "EUR" }, "coverage": "all_tax_years_forever",
+              "evidence": [{ "fact": "Expert M Lifetime 1.399 €", "status": "from_docs", "url": "https://cointracking.freshdesk.com/en/support/solutions/articles/29000047436-cointracking-membership-model-detailed-faq", "checkedAt": "2026-11-28" }] }
+          ],
+          "evidence": [{ "fact": "Expert M: 50.000 Transaktionen im Konto", "status": "from_docs", "url": "https://cointracking.freshdesk.com/en/support/solutions/articles/29000047436-cointracking-membership-model-detailed-faq", "checkedAt": "2026-11-28" }]
+        },
+        {
+          "id": "expert-l", "name": "Expert L", "transactionLimit": 100000, "limitScope": "account_total",
+          "overLimit": { "kind": "upgrade_required" },
+          "features": { "tax_report_download": true, "defi": true, "nft": true, "previous_years": true, "portfolio_tracking": true, "api_sync": true },
+          "offers": [
+            { "id": "expert-l-1y", "billing": "subscription", "termMonths": 12, "price": { "amount": 389, "currency": "EUR" }, "coverage": "all_tax_years_while_active",
+              "evidence": [{ "fact": "Expert L 1 Jahr 389 €", "status": "from_docs", "url": "https://cointracking.freshdesk.com/en/support/solutions/articles/29000047436-cointracking-membership-model-detailed-faq", "quote": "Expert L $459 / €389 | $729 / €629 | $2,499 / €1,999", "checkedAt": "2026-11-28" }] },
+            { "id": "expert-l-2y", "billing": "subscription", "termMonths": 24, "price": { "amount": 629, "currency": "EUR" }, "coverage": "all_tax_years_while_active",
+              "evidence": [{ "fact": "Expert L 2 Jahre 629 €", "status": "from_docs", "url": "https://cointracking.freshdesk.com/en/support/solutions/articles/29000047436-cointracking-membership-model-detailed-faq", "checkedAt": "2026-11-28" }] },
+            { "id": "expert-l-lifetime", "billing": "lifetime", "price": { "amount": 1999, "currency": "EUR" }, "coverage": "all_tax_years_forever",
+              "evidence": [{ "fact": "Expert L Lifetime 1.999 €", "status": "from_docs", "url": "https://cointracking.freshdesk.com/en/support/solutions/articles/29000047436-cointracking-membership-model-detailed-faq", "checkedAt": "2026-11-28" }] }
+          ],
+          "evidence": [{ "fact": "Expert L: 100.000 Transaktionen im Konto", "status": "from_docs", "url": "https://cointracking.freshdesk.com/en/support/solutions/articles/29000047436-cointracking-membership-model-detailed-faq", "checkedAt": "2026-11-28" }]
+        },
+        {
+          "id": "unlimited", "name": "Unlimited", "transactionLimit": null, "limitScope": "account_total",
+          "overLimit": { "kind": "upgrade_required" },
+          "features": { "tax_report_download": true, "defi": true, "nft": true, "previous_years": true, "portfolio_tracking": true, "api_sync": true },
+          "offers": [
+            { "id": "unlimited-1y", "billing": "subscription", "termMonths": 12, "price": { "amount": 769, "currency": "EUR" }, "coverage": "all_tax_years_while_active",
+              "evidence": [{ "fact": "Unlimited 1 Jahr 769 €", "status": "observed", "url": "https://cointracking.info/de/preise/", "quote": "Unlimited $899 / €769, Unlimited transactions", "checkedAt": "2026-11-28" }] },
+            { "id": "unlimited-2y", "billing": "subscription", "termMonths": 24, "price": { "amount": 1179, "currency": "EUR" }, "coverage": "all_tax_years_while_active",
+              "evidence": [{ "fact": "Unlimited 2 Jahre 1.179 €", "status": "from_docs", "url": "https://cointracking.freshdesk.com/en/support/solutions/articles/29000047436-cointracking-membership-model-detailed-faq", "checkedAt": "2026-11-28" }] },
+            { "id": "unlimited-lifetime", "billing": "lifetime", "price": { "amount": 5999, "currency": "EUR" }, "coverage": "all_tax_years_forever",
+              "evidence": [{ "fact": "Unlimited Lifetime 5.999 €", "status": "from_docs", "url": "https://cointracking.freshdesk.com/en/support/solutions/articles/29000047436-cointracking-membership-model-detailed-faq", "checkedAt": "2026-11-28" }] }
+          ],
+          "evidence": [{ "fact": "Unlimited: keine Transaktionsgrenze", "status": "observed", "url": "https://cointracking.info/de/preise/", "checkedAt": "2026-11-28" }]
+        }
+      ]
+    },
+    {
+      "id": "blockpit",
+      "name": "Blockpit",
+      "pricingPageUrl": "https://www.blockpit.io/de-de/preise",
+      "vatIncluded": null,
+      "notVerified": [
+        "Ob die Preise die MwSt enthalten",
+        "Margin/Futures und WISO-Export (auf Seite und in der Doku nicht erwähnt)",
+        "Obergrenze von XX-Large: Seite sagt über 10.000, Doku sagt bis 300.000"
+      ],
+      "excluded": [
+        { "name": "Blockpit Plus (59 €/Jahr)", "reason": "Zusatz-Abo ohne Steuerreport" },
+        { "name": "Expert Check (99 €) und Expert Service (199 €/Stunde)", "reason": "Service-Leistungen, nicht der Preis des Steuerreports" },
+        { "name": "Black-Week-Aktion (bis zu -67 %, bis 29.11.2026)", "reason": "Befristete Aktion; der Rechner nutzt reguläre Preise" }
+      ],
+      "plans": [
+        {
+          "id": "small", "name": "Steuerbericht Small", "transactionLimit": 50, "limitScope": "per_tax_year",
+          "overLimit": { "kind": "upgrade_required" },
+          "features": { "tax_report_download": true, "defi": true, "nft": true, "portfolio_tracking": true, "api_sync": true, "tax_advisor": false },
+          "offers": [
+            { "id": "small-year", "billing": "per_tax_year", "price": { "amount": 49, "currency": "EUR" }, "coverage": "single_tax_year",
+              "evidence": [{ "fact": "Small 49 € bis 50 Transaktionen, Einmalkauf pro Steuerjahr", "status": "observed", "url": "https://www.blockpit.io/de-de/preise", "quote": "Einmalkauf pro Steuerjahr, ohne automatische Verlängerung", "checkedAt": "2026-11-28" }] }
+          ],
+          "evidence": [
+            { "fact": "Es zählen nur Transaktionen im jeweiligen Steuerjahr", "status": "observed", "url": "https://www.blockpit.io/de-de/preise", "quote": "im jeweiligen Steuerjahr, nicht nach deinen Transaktionen insgesamt", "checkedAt": "2026-11-28" },
+            { "fact": "Über dem Limit kein Download; Upgrade gegen Differenz", "status": "observed", "url": "https://www.blockpit.io/de-de/preise", "quote": "kannst du den Steuerbericht für dieses Steuerjahr nicht mehr herunterladen", "checkedAt": "2026-11-28" }
+          ],
+          "note": "Bereits gezahlte Beträge werden beim Upgrade zu 100 % angerechnet (Doku)."
+        },
+        {
+          "id": "medium", "name": "Steuerbericht Medium", "transactionLimit": 1000, "limitScope": "per_tax_year",
+          "overLimit": { "kind": "upgrade_required" },
+          "features": { "tax_report_download": true, "defi": true, "nft": true, "portfolio_tracking": true, "api_sync": true, "tax_advisor": false },
+          "offers": [
+            { "id": "medium-year", "billing": "per_tax_year", "price": { "amount": 99, "currency": "EUR" }, "coverage": "single_tax_year",
+              "evidence": [{ "fact": "Medium 99 € bis 1.000 Transaktionen", "status": "observed", "url": "https://www.blockpit.io/de-de/preise", "checkedAt": "2026-11-28" }] }
+          ],
+          "evidence": [{ "fact": "Limit pro Steuerjahr", "status": "observed", "url": "https://www.blockpit.io/de-de/preise", "checkedAt": "2026-11-28" }]
+        },
+        {
+          "id": "large", "name": "Steuerbericht Large", "transactionLimit": 3000, "limitScope": "per_tax_year",
+          "overLimit": { "kind": "upgrade_required" },
+          "features": { "tax_report_download": true, "defi": true, "nft": true, "portfolio_tracking": true, "api_sync": true, "tax_advisor": false },
+          "offers": [
+            { "id": "large-year", "billing": "per_tax_year", "price": { "amount": 149, "currency": "EUR" }, "coverage": "single_tax_year",
+              "evidence": [{ "fact": "Large 149 € bis 3.000 Transaktionen", "status": "observed", "url": "https://www.blockpit.io/de-de/preise", "checkedAt": "2026-11-28" }] }
+          ],
+          "evidence": [{ "fact": "Limit pro Steuerjahr", "status": "observed", "url": "https://www.blockpit.io/de-de/preise", "checkedAt": "2026-11-28" }]
+        },
+        {
+          "id": "x-large", "name": "Steuerbericht X-Large", "transactionLimit": 10000, "limitScope": "per_tax_year",
+          "overLimit": { "kind": "upgrade_required" },
+          "features": { "tax_report_download": true, "defi": true, "nft": true, "portfolio_tracking": true, "api_sync": true, "tax_advisor": false },
+          "offers": [
+            { "id": "x-large-year", "billing": "per_tax_year", "price": { "amount": 229, "currency": "EUR" }, "coverage": "single_tax_year",
+              "evidence": [{ "fact": "X-Large 229 € bis 10.000 Transaktionen", "status": "observed", "url": "https://www.blockpit.io/de-de/preise", "checkedAt": "2026-11-28" }] }
+          ],
+          "evidence": [{ "fact": "Limit pro Steuerjahr", "status": "observed", "url": "https://www.blockpit.io/de-de/preise", "checkedAt": "2026-11-28" }]
+        },
+        {
+          "id": "xx-large", "name": "Steuerbericht XX-Large", "transactionLimit": 300000, "limitScope": "per_tax_year",
+          "overLimit": { "kind": "contact_sales" },
+          "features": { "tax_report_download": true, "defi": true, "nft": true, "portfolio_tracking": true, "api_sync": true, "tax_advisor": false },
+          "offers": [
+            { "id": "xx-large-year", "billing": "per_tax_year", "price": { "amount": 549, "currency": "EUR" }, "coverage": "single_tax_year",
+              "evidence": [{ "fact": "XX-Large 549 €", "status": "observed", "url": "https://www.blockpit.io/de-de/preise", "checkedAt": "2026-11-28" }] }
+          ],
+          "evidence": [{ "fact": "Obergrenze 300.000 nur in der Doku; Seite sagt über 10.000", "status": "conflict", "url": "https://intercom.help/blockpit/en/articles/12137269-how-does-blockpit-s-pricing-model-work", "quote": "XX-Large (up to 300,000): €549", "checkedAt": "2026-11-28" }]
+        }
+      ]
+    },
+    {
+      "id": "coinfox",
+      "name": "Coinfox",
+      "pricingPageUrl": "https://www.coinfox.io/prices",
+      "vatIncluded": null,
+      "notVerified": [
+        "Ob die Preise die MwSt enthalten",
+        "Abrechnung von Basic, Standard und Pro: pro Steuerjahr nur aus der Seitenüberschrift abgeleitet",
+        "Was über dem Transaktionslimit passiert",
+        "DeFi, NFT, Margin/Futures, WISO-Export je Plan",
+        "Abrechnungszeitraum des Auto-Sync-Zusatzes",
+        "Deutsche Preisseite (/de/prices lieferte 404)"
+      ],
+      "excluded": [
+        { "name": "Experten-Paket Rundum-Sorglos (299,99 €, 500 Transaktionen über alle Jahre)", "reason": "Service-Paket mit Einrichtung durch Experten" },
+        { "name": "Individuelle Lösung", "reason": "Preis nur auf Anfrage" }
+      ],
+      "plans": [
+        {
+          "id": "free", "name": "Free", "transactionLimit": null, "limitScope": "per_tax_year",
+          "overLimit": { "kind": "upgrade_required" },
+          "features": { "tax_report_download": false, "portfolio_tracking": true },
+          "offers": [
+            { "id": "free", "billing": "free", "price": { "amount": 0, "currency": "EUR" }, "coverage": "single_tax_year",
+              "evidence": [{ "fact": "Free: unbegrenztes Portfolio-Tracking, keine Steuerreports", "status": "observed", "url": "https://www.coinfox.io/prices", "quote": "Unlimited portfolio tracking", "checkedAt": "2026-11-28" }] }
+          ],
+          "evidence": [{ "fact": "Free ohne Steuerreport", "status": "observed", "url": "https://www.coinfox.io/prices", "checkedAt": "2026-11-28" }]
+        },
+        {
+          "id": "basic", "name": "Basic", "transactionLimit": 50, "limitScope": "per_tax_year",
+          "overLimit": { "kind": "upgrade_required" },
+          "features": { "tax_report_download": true, "portfolio_tracking": true, "tax_advisor": false, "api_sync": false },
+          "offers": [
+            { "id": "basic-year", "billing": "per_tax_year", "price": { "amount": 29.99, "currency": "EUR" }, "coverage": "single_tax_year",
+              "evidence": [{ "fact": "Basic 29,99 € bis 50 Transaktionen", "status": "observed", "url": "https://www.coinfox.io/prices", "quote": "Up to 50 Transactions", "checkedAt": "2026-11-28" },
+                           { "fact": "Abrechnung pro Steuerjahr", "status": "estimated", "url": "https://www.coinfox.io/prices", "quote": "adapts to your transaction volume – year by year", "checkedAt": "2026-11-28", "note": "Nur für Enterprise ausdrücklich angegeben" }] }
+          ],
+          "evidence": [{ "fact": "Limit pro Steuerjahr (abgeleitet), Verhalten über dem Limit unbekannt", "status": "estimated", "url": "https://www.coinfox.io/prices", "checkedAt": "2026-11-28" }]
+        },
+        {
+          "id": "standard", "name": "Standard", "transactionLimit": 200, "limitScope": "per_tax_year",
+          "overLimit": { "kind": "upgrade_required" },
+          "features": { "tax_report_download": true, "portfolio_tracking": true, "tax_advisor": false, "api_sync": false },
+          "offers": [
+            { "id": "standard-year", "billing": "per_tax_year", "price": { "amount": 59.99, "currency": "EUR" }, "coverage": "single_tax_year",
+              "evidence": [{ "fact": "Standard 59,99 € bis 200 Transaktionen", "status": "observed", "url": "https://www.coinfox.io/prices", "quote": "Up to 200 Transactions", "checkedAt": "2026-11-28" },
+                           { "fact": "Abrechnung pro Steuerjahr", "status": "estimated", "url": "https://www.coinfox.io/prices", "checkedAt": "2026-11-28" }] }
+          ],
+          "evidence": [{ "fact": "Limit pro Steuerjahr (abgeleitet)", "status": "estimated", "url": "https://www.coinfox.io/prices", "checkedAt": "2026-11-28" }]
+        },
+        {
+          "id": "pro", "name": "Pro", "transactionLimit": 1000, "limitScope": "per_tax_year",
+          "overLimit": { "kind": "upgrade_required" },
+          "features": { "tax_report_download": true, "portfolio_tracking": true, "tax_advisor": false, "api_sync": false },
+          "offers": [
+            { "id": "pro-year", "billing": "per_tax_year", "price": { "amount": 79.99, "currency": "EUR" }, "coverage": "single_tax_year",
+              "evidence": [{ "fact": "Pro 79,99 € bis 1.000 Transaktionen", "status": "observed", "url": "https://www.coinfox.io/prices", "quote": "Up to 1.000 Transactions", "checkedAt": "2026-11-28" },
+                           { "fact": "Abrechnung pro Steuerjahr", "status": "estimated", "url": "https://www.coinfox.io/prices", "checkedAt": "2026-11-28" }] }
+          ],
+          "evidence": [{ "fact": "Limit pro Steuerjahr (abgeleitet)", "status": "estimated", "url": "https://www.coinfox.io/prices", "checkedAt": "2026-11-28" }]
+        },
+        {
+          "id": "enterprise", "name": "Enterprise", "transactionLimit": 10000, "limitScope": "per_tax_year",
+          "overLimit": { "kind": "contact_sales" },
+          "features": { "tax_report_download": true, "portfolio_tracking": true, "api_sync": false },
+          "offers": [
+            { "id": "enterprise-year", "billing": "per_tax_year", "price": { "amount": 299.99, "currency": "EUR" }, "coverage": "single_tax_year",
+              "evidence": [{ "fact": "Enterprise 299,99 € pro Steuerjahr bis 10.000 Transaktionen", "status": "observed", "url": "https://www.coinfox.io/prices", "quote": "299,99 € per tax year", "checkedAt": "2026-11-28" }] }
+          ],
+          "evidence": [{ "fact": "Darüber individuelle Lösung auf Anfrage", "status": "observed", "url": "https://www.coinfox.io/prices", "checkedAt": "2026-11-28" }]
+        }
+      ],
+      "addOns": [
+        { "id": "auto-sync", "name": "Auto Sync", "price": { "amount": 4.99, "currency": "EUR" }, "provides": ["api_sync"],
+          "evidence": [{ "fact": "Auto Sync 4,99 €, Abrechnungszeitraum nicht angegeben", "status": "estimated", "url": "https://www.coinfox.io/prices", "quote": "Automatic daily updates of your transactions", "checkedAt": "2026-11-28", "note": "Im Rechner einmal pro Kauf angesetzt" }] }
+      ]
+    },
+    {
+      "id": "divly",
+      "name": "Divly",
+      "pricingPageUrl": "https://divly.com/de/pricing",
+      "vatIncluded": null,
+      "notVerified": [
+        "Ob die Preise die MwSt enthalten",
+        "WISO-Export je Plan",
+        "Was über 100.000 Transaktionen passiert"
+      ],
+      "excluded": [
+        { "name": "Experten-Check (99 € bis 699 € je nach Stufe)", "reason": "Essentials plus manuelle Prüfung durch Divly; im Rechner zählt der Steuerreport" },
+        { "name": "Rundum-sorglos (599 € bis 999 € je nach Stufe)", "reason": "Essentials plus persönliche Begleitung; Service-Leistung" }
+      ],
+      "plans": [
+        {
+          "id": "free", "name": "Kostenlos", "transactionLimit": 25000, "limitScope": "per_tax_year",
+          "overLimit": { "kind": "upgrade_required" },
+          "features": { "tax_report_download": false, "portfolio_tracking": true },
+          "offers": [
+            { "id": "free", "billing": "free", "price": { "amount": 0, "currency": "EUR" }, "coverage": "single_tax_year",
+              "evidence": [{ "fact": "Kostenlos: Portfolio-Tracking bis 25.000 Transaktionen", "status": "observed", "url": "https://divly.com/de/pricing", "quote": "Portfolio-Tracking mit bis zu 25.000 Transaktionen", "checkedAt": "2026-11-28" }] }
+          ],
+          "evidence": [{ "fact": "Steuerreport nur in bezahlten Stufen", "status": "observed", "url": "https://divly.com/de/pricing", "checkedAt": "2026-11-28" }]
+        },
+        {
+          "id": "essentials-100", "name": "Essentials (bis 100)", "transactionLimit": 100, "limitScope": "per_tax_year",
+          "overLimit": { "kind": "upgrade_required" },
+          "features": { "tax_report_download": true, "german_tax_report": true, "defi": true, "nft": true, "margin_futures": true, "portfolio_tracking": true },
+          "offers": [
+            { "id": "essentials-100-year", "billing": "per_tax_year", "price": { "amount": 39, "currency": "EUR" }, "coverage": "single_tax_year",
+              "evidence": [{ "fact": "Essentials 39 € bei bis zu 100 Transaktionen im Steuerjahr", "status": "observed", "url": "https://divly.com/de/pricing", "quote": "Steuerreport speziell für Deutschland.", "checkedAt": "2026-11-28", "note": "Preis per Schalter 'Bis zu 100' im Browser abgelesen" }] }
+          ],
+          "evidence": [
+            { "fact": "Es zählen nur Transaktionen des letzten Steuerjahres", "status": "observed", "url": "https://divly.com/de/pricing", "quote": "Es zählen nur die Transaktionen des letzten Steuerjahres.", "checkedAt": "2026-11-28" },
+            { "fact": "Kein Abo, Zahlung nur für Jahre mit Erklärung", "status": "observed", "url": "https://divly.com/de/pricing", "quote": "du zahlst nur für die Jahre, in denen du deklarieren musst", "checkedAt": "2026-11-28" },
+            { "fact": "Anlage KAP und Anlage SO; DeFi, NFTs, Futures", "status": "observed", "url": "https://divly.com/de/pricing", "quote": "Unterstützung bei Anlage KAP und Anlage SO", "checkedAt": "2026-11-28" }
+          ]
+        },
+        {
+          "id": "essentials-1000", "name": "Essentials (bis 1.000)", "transactionLimit": 1000, "limitScope": "per_tax_year",
+          "overLimit": { "kind": "upgrade_required" },
+          "features": { "tax_report_download": true, "german_tax_report": true, "defi": true, "nft": true, "margin_futures": true, "portfolio_tracking": true },
+          "offers": [
+            { "id": "essentials-1000-year", "billing": "per_tax_year", "price": { "amount": 99, "currency": "EUR" }, "coverage": "single_tax_year",
+              "evidence": [{ "fact": "Essentials 99 € bei bis zu 1.000 Transaktionen", "status": "observed", "url": "https://divly.com/de/pricing", "checkedAt": "2026-11-28", "note": "Preis per Schalter 'Bis zu 1.000' im Browser abgelesen" }] }
+          ],
+          "evidence": [{ "fact": "Limit pro Steuerjahr", "status": "observed", "url": "https://divly.com/de/pricing", "checkedAt": "2026-11-28" }]
+        },
+        {
+          "id": "essentials-10000", "name": "Essentials (bis 10.000)", "transactionLimit": 10000, "limitScope": "per_tax_year",
+          "overLimit": { "kind": "upgrade_required" },
+          "features": { "tax_report_download": true, "german_tax_report": true, "defi": true, "nft": true, "margin_futures": true, "portfolio_tracking": true },
+          "offers": [
+            { "id": "essentials-10000-year", "billing": "per_tax_year", "price": { "amount": 199, "currency": "EUR" }, "coverage": "single_tax_year",
+              "evidence": [{ "fact": "Essentials 199 € bei bis zu 10.000 Transaktionen", "status": "observed", "url": "https://divly.com/de/pricing", "checkedAt": "2026-11-28", "note": "Preis per Schalter 'Bis zu 10.000' im Browser abgelesen" }] }
+          ],
+          "evidence": [{ "fact": "Limit pro Steuerjahr", "status": "observed", "url": "https://divly.com/de/pricing", "checkedAt": "2026-11-28" }]
+        },
+        {
+          "id": "essentials-100000", "name": "Essentials (bis 100.000)", "transactionLimit": 100000, "limitScope": "per_tax_year",
+          "overLimit": { "kind": "contact_sales" },
+          "features": { "tax_report_download": true, "german_tax_report": true, "defi": true, "nft": true, "margin_futures": true, "portfolio_tracking": true },
+          "offers": [
+            { "id": "essentials-100000-year", "billing": "per_tax_year", "price": { "amount": 399, "currency": "EUR" }, "coverage": "single_tax_year",
+              "evidence": [{ "fact": "Essentials 399 € bei bis zu 100.000 Transaktionen", "status": "observed", "url": "https://divly.com/de/pricing", "checkedAt": "2026-11-28", "note": "Preis per Schalter 'Bis zu 100.000' im Browser abgelesen" }] }
+          ],
+          "evidence": [{ "fact": "Über 100.000: Verhalten nicht angegeben", "status": "estimated", "url": "https://divly.com/de/pricing", "checkedAt": "2026-11-28" }]
+        }
+      ]
+    },
+    {
+      "id": "coinpanda",
+      "name": "Coinpanda",
+      "pricingPageUrl": "https://coinpanda.io/de/pricing/",
+      "vatIncluded": null,
+      "notVerified": [
+        "Preise nur in USD; Abbuchung in EUR unbekannt",
+        "Ob die Preise die MwSt enthalten",
+        "Deutsche Seite zeigt höhere Preise als die englische (Pro 289 $ statt 249 $, Satoshi 499 $ statt 389 $)",
+        "Deutsche Seite: '/year' und 'Steuerberichte für alle Jahre'; Hilfe-Center: jedes Steuerjahr ein eigener Plan",
+        "Deutschland fehlt in der Liste der Länder mit spezifischer Unterstützung"
+      ],
+      "plans": [
+        {
+          "id": "free", "name": "Free", "transactionLimit": 25, "limitScope": "per_tax_year",
+          "overLimit": { "kind": "upgrade_required" },
+          "features": { "tax_report_download": false, "portfolio_tracking": true },
+          "offers": [
+            { "id": "free", "billing": "free", "price": { "amount": 0, "currency": "USD" }, "coverage": "single_tax_year",
+              "evidence": [{ "fact": "Kostenloser Plan: Import, Prüfung, Portfolio; Download kostet", "status": "observed", "url": "https://coinpanda.io/de/pricing/", "quote": "Zahlen Sie nur, wenn Sie bereit sind, Ihre Steuerberichte herunterzuladen.", "checkedAt": "2026-11-28" }] }
+          ],
+          "evidence": [{ "fact": "Free: 25 Transaktionen", "status": "from_docs", "url": "https://help.coinpanda.io/en/articles/5011400-coinpanda-pricing", "checkedAt": "2026-11-28" }]
+        },
+        {
+          "id": "hodler", "name": "Hodler", "transactionLimit": 100, "limitScope": "per_tax_year",
+          "overLimit": { "kind": "upgrade_required" },
+          "features": { "tax_report_download": true, "defi": true, "portfolio_tracking": true, "api_sync": true, "previous_years": true },
+          "offers": [
+            { "id": "hodler-1y", "billing": "subscription", "termMonths": 12, "price": { "amount": 79, "currency": "USD" }, "coverage": "all_tax_years_while_active",
+              "evidence": [{ "fact": "Hodler 79 $/Jahr, 100 Transaktionen, Steuerberichte für alle Jahre", "status": "conflict", "url": "https://coinpanda.io/de/pricing/", "quote": "Hodler $ 79 /year … 100 Transaktionen", "checkedAt": "2026-11-28", "note": "Hilfe-Center: jedes Steuerjahr ein eigener Plan" }] }
+          ],
+          "evidence": [{ "fact": "Es zählen nur Transaktionen des vorangegangenen Kalenderjahres", "status": "observed", "url": "https://coinpanda.io/de/pricing/", "quote": "nur Transaktionen aus dem vorangegangenen Kalenderjahr", "checkedAt": "2026-11-28" }]
+        },
+        {
+          "id": "trader", "name": "Trader", "transactionLimit": 1000, "limitScope": "per_tax_year",
+          "overLimit": { "kind": "upgrade_required" },
+          "features": { "tax_report_download": true, "defi": true, "portfolio_tracking": true, "api_sync": true, "previous_years": true },
+          "offers": [
+            { "id": "trader-1y", "billing": "subscription", "termMonths": 12, "price": { "amount": 149, "currency": "USD" }, "coverage": "all_tax_years_while_active",
+              "evidence": [{ "fact": "Trader 149 $/Jahr, 1.000 Transaktionen", "status": "conflict", "url": "https://coinpanda.io/de/pricing/", "checkedAt": "2026-11-28", "note": "Preis auf DE- und EN-Seite gleich; Abrechnungsmodell widersprüchlich" }] }
+          ],
+          "evidence": [{ "fact": "Limit pro Steuerjahr", "status": "observed", "url": "https://coinpanda.io/de/pricing/", "checkedAt": "2026-11-28" }]
+        },
+        {
+          "id": "pro", "name": "Pro", "transactionLimit": 3000, "limitScope": "per_tax_year",
+          "overLimit": { "kind": "upgrade_required" },
+          "features": { "tax_report_download": true, "defi": true, "portfolio_tracking": true, "api_sync": true, "previous_years": true },
+          "offers": [
+            { "id": "pro-1y", "billing": "subscription", "termMonths": 12, "price": { "amount": 289, "currency": "USD" }, "coverage": "all_tax_years_while_active",
+              "evidence": [{ "fact": "Pro 289 $/Jahr auf der deutschen Seite", "status": "conflict", "url": "https://coinpanda.io/de/pricing/", "checkedAt": "2026-11-28", "note": "Englische Seite und Hilfe-Center: 249 $" }] }
+          ],
+          "evidence": [{ "fact": "Limit pro Steuerjahr", "status": "observed", "url": "https://coinpanda.io/de/pricing/", "checkedAt": "2026-11-28" }]
+        },
+        {
+          "id": "satoshi", "name": "Satoshi", "transactionLimit": 20000, "limitScope": "per_tax_year",
+          "overLimit": { "kind": "pay_per_block", "blockSize": 100, "pricePerBlock": { "amount": 0.69, "currency": "USD" }, "maxTransactions": 100000 },
+          "features": { "tax_report_download": true, "defi": true, "portfolio_tracking": true, "api_sync": true, "previous_years": true },
+          "offers": [
+            { "id": "satoshi-1y", "billing": "subscription", "termMonths": 12, "price": { "amount": 499, "currency": "USD" }, "coverage": "all_tax_years_while_active",
+              "evidence": [{ "fact": "Satoshi 499 $/Jahr auf der deutschen Seite", "status": "conflict", "url": "https://coinpanda.io/de/pricing/", "checkedAt": "2026-11-28", "note": "Englische Seite und Hilfe-Center: 389 $" }] }
+          ],
+          "evidence": [
+            { "fact": "Über 20.000: 0,69 $ je 100 zusätzliche Transaktionen", "status": "observed", "url": "https://coinpanda.io/de/pricing/", "quote": "0,69 USD für jeweils 100 Transaktionen über dem ursprünglichen Limit", "checkedAt": "2026-11-28" },
+            { "fact": "Über 100.000 pro Jahr: individuelles Angebot", "status": "from_docs", "url": "https://help.coinpanda.io/en/articles/5011400-coinpanda-pricing", "checkedAt": "2026-11-28" }
+          ]
+        }
+      ]
+    }
+  ]
+}
