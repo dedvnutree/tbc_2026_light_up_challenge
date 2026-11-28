@@ -70,6 +70,7 @@ export interface Messages {
   reasonFeatures: string;
   reasonTooMany: string;
 
+  calc: { button: string; busy: string; again: string; placeholder: string };
   modeLabel: string;
   modeKnown: string;
   modeEstimate: string;
@@ -205,6 +206,12 @@ const DE: Messages = {
   reasonFeatures: "Nicht möglich: eine gewünschte Funktion fehlt oder ist nicht bestätigt",
   reasonTooMany: "Nicht möglich: zu viele Transaktionen für die öffentlichen Tarife (nur auf Anfrage)",
 
+  calc: {
+    button: "Berechnen",
+    busy: "Berechne …",
+    again: "Neu berechnen",
+    placeholder: "Gib deine Transaktionen ein und drück auf „Berechnen“. Hier erscheinen dann die Kosten aller Tools.",
+  },
   modeLabel: "Wie willst du deine Transaktionen angeben?",
   modeKnown: "Ich kenne meine Zahl",
   modeEstimate: "Aus meinen Aktivitäten schätzen",
@@ -392,6 +399,12 @@ const EN: Messages = {
   reasonFeatures: "Not possible: a feature you need is missing or not confirmed",
   reasonTooMany: "Not possible: too many transactions for the public plans (on request only)",
 
+  calc: {
+    button: "Calculate",
+    busy: "Calculating …",
+    again: "Recalculate",
+    placeholder: "Enter your transactions and press “Calculate”. The costs of all tools will appear here.",
+  },
   modeLabel: "How do you want to enter your transactions?",
   modeKnown: "I know my number",
   modeEstimate: "Estimate from my activity",

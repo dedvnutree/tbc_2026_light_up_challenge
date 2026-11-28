@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { CHART_X_MAX, MATRIX_POINTS, X_MIN, type ChartData } from "./sampling";
 import type { Labels } from "./i18n";
 
@@ -7,6 +7,12 @@ const MARGIN = { top: 34, right: 128, bottom: 52, left: 64 };
 /** Below this width the direct labels go and the legend alone names the lines. */
 const NARROW = 560;
 const LABEL_GAP = 16;
+
+/** Reveal animation: grid fades in, matrix lines drop, tool lines draw left to right one after another. */
+const ANIM = { gridFade: 350, matrixStart: 120, matrixDraw: 600, start: 300, stagger: 170, draw: 1500, settle: 450 };
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
+const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 export interface CostAt {
   toolId: string;
@@ -24,6 +30,8 @@ interface Props {
   /** The reader's real number when it lies beyond the chart range. */
   selectedLabel?: number;
   L: Labels;
+  /** Changing this number (> 0) replays the reveal animation. */
+  animateKey?: number;
 }
 
 function useWidth<T extends HTMLElement>() {
@@ -46,11 +54,43 @@ function niceStep(max: number) {
 
 const clampN = (n: number) => Math.min(CHART_X_MAX, Math.max(X_MIN, Math.round(n)));
 
-export function CostChart({ data, selectedN, onSelectN, costAt, costCaption, selectedLabel, L }: Props) {
+export function CostChart({ data, selectedN, onSelectN, costAt, costCaption, selectedLabel, L, animateKey }: Props) {
   const { eur, num, t } = L;
   const [wrapRef, width] = useWidth<HTMLDivElement>();
   const [hoverN, setHoverN] = useState<number | null>(null);
   const [highlight, setHighlight] = useState<string | null>(null);
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+
+  // milliseconds since the reveal started; null = no animation running
+  // start in the animated state on the very first frame, so nothing flashes before the reveal
+  const [elapsed, setElapsed] = useState<number | null>(() => (animateKey && !reducedMotion() ? 0 : null));
+  useEffect(() => {
+    if (!animateKey || reducedMotion()) {
+      setElapsed(null);
+      return;
+    }
+    const total = ANIM.start + ANIM.stagger * Math.max(0, data.series.length - 1) + ANIM.draw + ANIM.settle;
+    const t0 = performance.now();
+    let raf = 0;
+    setElapsed(0);
+    const tick = (now: number) => {
+      const e = now - t0;
+      if (e >= total) {
+        setElapsed(null);
+        return;
+      }
+      setElapsed(e);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [animateKey]);
+  const animating = elapsed !== null;
+  const progress = (i: number) => (elapsed === null ? 1 : easeInOut(clamp01((elapsed - ANIM.start - i * ANIM.stagger) / ANIM.draw)));
+  const gridOpacity = elapsed === null ? 1 : clamp01(elapsed / ANIM.gridFade);
+  const matrixP = elapsed === null ? 1 : easeInOut(clamp01((elapsed - ANIM.matrixStart) / ANIM.matrixDraw));
+  const allDrawn = elapsed === null || progress(data.series.length - 1) >= 1;
   const narrow = width < NARROW;
   const M = narrow ? { ...MARGIN, left: 52, right: 16 } : MARGIN;
 
@@ -119,7 +159,7 @@ export function CostChart({ data, selectedN, onSelectN, costAt, costCaption, sel
 
   const yTicks = Array.from({ length: Math.round(yMax / step) + 1 }, (_, i) => i * step);
   const xTicks = narrow ? [10, 100, 1_000, 10_000] : [10, 100, 1_000, 10_000, CHART_X_MAX];
-  const shownN = hoverN ?? null;
+  const shownN = animating ? null : (hoverN ?? null);
   const readout = shownN !== null ? costAt(shownN) : null;
 
   const nFromEvent = (e: MouseEvent<SVGRectElement>) => {
@@ -141,6 +181,20 @@ export function CostChart({ data, selectedN, onSelectN, costAt, costCaption, sel
     }
   };
 
+  /** Cost of series s at pixel px (step function: last sampled value at or before px). */
+  const valueAt = (ys: (number | null)[], px: number) => {
+    const v = xInv(px);
+    let lo = 0;
+    let hi = data.xs.length - 1;
+    if (v < data.xs[0]) return null;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (data.xs[mid] <= v) lo = mid;
+      else hi = mid - 1;
+    }
+    return ys[lo];
+  };
+
   const youText = t.you(num(selectedLabel ?? selectedN));
   const pillW = Math.max(64, youText.length * 7 + 20);
   const tooltipLeft = shownN !== null ? x(shownN) + 14 : 0;
@@ -154,7 +208,8 @@ export function CostChart({ data, selectedN, onSelectN, costAt, costCaption, sel
             key={s.toolId}
             type="button"
             role="listitem"
-            className={`cc-legend-item${highlight && highlight !== s.toolId ? " is-dim" : ""}`}
+            style={animating ? { opacity: progress(i) > 0 ? 1 : 0.3 } : undefined}
+            className={`cc-legend-item cc-fade${highlight && highlight !== s.toolId ? " is-dim" : ""}`}
             onMouseEnter={() => setHighlight(s.toolId)}
             onMouseLeave={() => setHighlight(null)}
             onFocus={() => setHighlight(s.toolId)}
@@ -180,34 +235,45 @@ export function CostChart({ data, selectedN, onSelectN, costAt, costCaption, sel
         onFocus={() => setHoverN(selectedN)}
         onBlur={() => setHoverN(null)}
       >
+        <defs>
+          {paths.map((p, i) => (
+            <clipPath key={p.toolId} id={`cc-clip-${uid}-${i}`}>
+              <rect x={M.left - 6} y={0} width={Math.max(0, (innerW + 12) * progress(i))} height={HEIGHT} />
+            </clipPath>
+          ))}
+          <filter id={`cc-glow-${uid}`} x="-100%" y="-100%" width="300%" height="300%">
+            <feGaussianBlur stdDeviation="3.5" />
+          </filter>
+        </defs>
+
         {/* grid and y axis */}
         {yTicks.map((t) => (
-          <g key={t}>
+          <g key={t} style={{ opacity: gridOpacity }}>
             <line x1={M.left} x2={M.left + innerW} y1={y(t)} y2={y(t)} className={t === 0 ? "cc-baseline" : "cc-grid"} />
             <text x={M.left - 8} y={y(t)} className="cc-tick" textAnchor="end" dominantBaseline="middle">
               {eur(t, 0)}
             </text>
           </g>
         ))}
-        <text x={M.left} y={14} className="cc-axis-title">
+        <text x={M.left} y={14} className="cc-axis-title" style={{ opacity: gridOpacity }}>
           {t.yTitle(costCaption)}
         </text>
 
         {/* x axis */}
         {xTicks.map((t) => (
-          <text key={t} x={x(t)} y={M.top + innerH + 20} className="cc-tick" textAnchor="middle">
+          <text key={t} x={x(t)} y={M.top + innerH + 20} className="cc-tick" textAnchor="middle" style={{ opacity: gridOpacity }}>
             {num(t)}
           </text>
         ))}
-        <text x={M.left + innerW / 2} y={HEIGHT - 8} className="cc-axis-title" textAnchor="middle">
+        <text x={M.left + innerW / 2} y={HEIGHT - 8} className="cc-axis-title" textAnchor="middle" style={{ opacity: gridOpacity }}>
           {t.xTitle}
         </text>
 
         {/* today's matrix points */}
         {MATRIX_POINTS.map((p) => (
           <g key={p}>
-            <line x1={x(p)} x2={x(p)} y1={M.top} y2={M.top + innerH} className="cc-matrix" />
-            <text x={x(p)} y={M.top - 6} className="cc-matrix-label" textAnchor="middle">
+            <line x1={x(p)} x2={x(p)} y1={M.top} y2={M.top + innerH * matrixP} className="cc-matrix" />
+            <text x={x(p)} y={M.top - 6} className="cc-matrix-label" textAnchor="middle" style={{ opacity: matrixP }}>
               {t.matrix}
             </text>
           </g>
@@ -216,11 +282,12 @@ export function CostChart({ data, selectedN, onSelectN, costAt, costCaption, sel
         {/* series: surface ring first, then the 2px line */}
         {paths.map((p, i) => {
           const dim = highlight !== null && highlight !== p.toolId;
+          const pr = progress(i);
           return (
-            <g key={p.toolId} className={`cc-series${dim ? " is-dim" : ""}`}>
+            <g key={p.toolId} className={`cc-series${dim ? " is-dim" : ""}`} clipPath={animating ? `url(#cc-clip-${uid}-${i})` : undefined}>
               <path d={p.d} className="cc-ring" />
               <path d={p.d} className="cc-line" style={{ stroke: `var(--series-${i + 1})` }} />
-              {p.end && (
+              {p.end && pr >= 1 && (
                 <g>
                   <circle cx={p.end.px} cy={p.end.py} r={4.5} className="cc-end" style={{ stroke: `var(--series-${i + 1})` }} />
                   <title>{t.endsAt(p.name, num(p.end.atN))}</title>
@@ -230,11 +297,27 @@ export function CostChart({ data, selectedN, onSelectN, costAt, costCaption, sel
           );
         })}
 
+        {/* the glowing pen at the front of every line while it draws */}
+        {animating &&
+          paths.map((p, i) => {
+            const pr = progress(i);
+            if (pr <= 0 || pr >= 1) return null;
+            const hx = M.left + innerW * pr;
+            const v = valueAt(p.ys, hx);
+            if (v === null) return null;
+            return (
+              <g key={`head-${p.toolId}`} pointerEvents="none">
+                <circle cx={hx} cy={y(v)} r={9} filter={`url(#cc-glow-${uid})`} style={{ fill: `var(--series-${i + 1})`, opacity: 0.75 }} />
+                <circle cx={hx} cy={y(v)} r={4.5} className="cc-head" style={{ fill: `var(--series-${i + 1})` }} />
+              </g>
+            );
+          })}
+
         {/* direct labels (text in ink, key in series color) */}
         {!narrow && labels.map((l) => {
           const dim = highlight !== null && highlight !== l.toolId;
           return (
-            <g key={l.toolId} className={dim ? "is-dim" : undefined}>
+            <g key={l.toolId} className={`cc-fade${dim ? " is-dim" : ""}`} style={{ opacity: progress(l.i) >= 1 ? undefined : 0 }}>
               <line x1={M.left + innerW + 6} x2={M.left + innerW + 18} y1={l.at} y2={l.at} strokeWidth={2} style={{ stroke: `var(--series-${l.i + 1})` }} />
               <text x={M.left + innerW + 22} y={l.at} className="cc-direct" dominantBaseline="middle">
                 {l.name}
@@ -245,12 +328,14 @@ export function CostChart({ data, selectedN, onSelectN, costAt, costCaption, sel
         })}
 
         {/* the reader's own number */}
+        <g className="cc-fade" style={{ opacity: allDrawn ? undefined : 0 }}>
         <line x1={x(selectedN)} x2={x(selectedN)} y1={M.top} y2={M.top + innerH} className="cc-selected" />
         <g transform={`translate(${x(selectedN)}, ${M.top + innerH - 10})`}>
           <rect x={-pillW / 2} y={-11} width={pillW} height={20} rx={10} className="cc-selected-pill" />
           <text textAnchor="middle" dominantBaseline="middle" className="cc-selected-text">
             {youText}
           </text>
+        </g>
         </g>
 
         {/* hover layer */}
@@ -270,6 +355,7 @@ export function CostChart({ data, selectedN, onSelectN, costAt, costCaption, sel
           width={innerW}
           height={innerH}
           fill="transparent"
+          pointerEvents={animating ? "none" : undefined}
           style={{ cursor: "crosshair" }}
           onPointerMove={(e) => setHoverN(nFromEvent(e))}
           onPointerLeave={() => setHoverN(null)}

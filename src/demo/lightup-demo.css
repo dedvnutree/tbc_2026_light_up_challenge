@@ -202,3 +202,91 @@
   .lu-band { padding: 22px 16px 18px; }
   .lu-calc { padding: 16px; }
 }
+
+/* ---- fidelity pass: closer to the original ---- */
+.lu-page { --lu-header-field: #121212; --lu-search-border: rgba(255, 255, 255, 0.12); --lu-crumb: #a8a8a8; --lu-arrow-bg: #262626; }
+.lu-page[data-theme="light"] { --lu-header-field: #ffffff; --lu-search-border: #dde3e8; --lu-crumb: #6b757a; --lu-arrow-bg: #ffffff; }
+
+.lu-header-inner { padding: 12px 24px; }
+.lu-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 36px; }
+.lu-brand img { height: 36px; width: auto; display: block; }
+.lu-brand-mark { width: 36px; height: 36px; border-radius: 50%; background: var(--lu-accent); }
+.lu-nav { gap: 28px; font-size: 15.2px; font-weight: 500; color: var(--lu-text); }
+.lu-nav span { display: inline-flex; align-items: center; gap: 2px; padding-bottom: 4px; border-bottom: 2px solid transparent; }
+.lu-nav .is-active { color: var(--lu-accent); border-bottom-color: var(--lu-accent); padding-bottom: 4px; }
+.lu-search {
+  display: inline-flex; align-items: center; gap: 6px; height: 36px; width: 200px; min-width: 0; padding: 0 10px;
+  border: 1px solid var(--lu-search-border); border-radius: 999px; background: var(--lu-header-field);
+  font-size: 14px; color: var(--lu-muted);
+}
+.lu-toggle { padding: 2.8px; gap: 4px; border: 1px solid var(--lu-pill); }
+.lu-toggle button { display: inline-grid; place-items: center; min-width: 36px; height: 25px; padding: 0 7px; color: var(--lu-text-2); }
+.lu-toggle button.is-on { background: var(--lu-accent); color: #111; }
+.lu-lang button { font-family: var(--lu-font-head); font-size: 11px; font-weight: 700; }
+.lu-subnav-row { display: flex; justify-content: center; padding: 4px 16px 16px; }
+.lu-subnav { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px; background: var(--lu-pill); border-radius: 999px; padding: 4px; }
+.lu-subnav span { background: none; font-size: 12.8px; padding: 8px 14px; color: var(--lu-text-2); }
+.lu-subnav .is-active { background: var(--lu-accent); color: #111; }
+
+.lu-main { padding-top: 36px; }
+.lu-crumbs { font-size: 13.6px; font-weight: 600; color: var(--lu-crumb); margin-bottom: 14px; }
+.lu-crumbs .is-current { color: var(--lu-text); }
+.lu-crumb-sep { color: var(--lu-crumb); }
+.lu-h1 { font-family: var(--lu-font-body); font-weight: 700; font-size: clamp(28px, 3.6vw, 44px); line-height: 1.2; margin: 0 0 14px; max-width: 1150px; }
+.lu-h2 { font-family: var(--lu-font-body); font-weight: 700; font-size: clamp(26px, 2.8vw, 34px); }
+.lu-updated { margin: 0 0 24px; font-size: 12px; color: var(--lu-text-2); }
+.lu-link { color: var(--lu-accent); font-weight: 600; }
+
+.lu-hero { display: grid; grid-template-columns: minmax(0, 668fr) minmax(0, 460fr); gap: 24px; margin: 0 0 64px; }
+.lu-card { background: var(--lu-cell); border: 1px solid var(--lu-accent); border-radius: 12px; padding: 16px; }
+.lu-key h2 { font-family: var(--lu-font-body); font-size: clamp(24px, 2.6vw, 34px); margin: 0 0 18px; }
+.lu-key ul { margin: 0; padding-left: 22px; display: grid; gap: 16px; font-size: 16px; line-height: 1.55; }
+.lu-key li::marker { color: var(--lu-accent); font-size: 1.1em; }
+.lu-side { display: grid; gap: 16px; align-content: start; }
+.lu-winner { display: grid; gap: 16px; border-width: 2px; padding: 18px; }
+.lu-winner-label { color: var(--lu-accent); font-weight: 700; font-size: 16.8px; text-align: center; }
+.lu-winner-head { display: flex; align-items: center; gap: 12px; }
+.lu-winner-head .lu-logo { margin: 0; }
+.lu-winner-head strong { flex: 1; font-family: var(--lu-font-head); font-size: 19px; }
+.lu-winner-facts { margin: 0; display: grid; gap: 8px; font-size: 14.5px; }
+.lu-winner-facts div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--lu-border); padding-bottom: 6px; }
+.lu-winner-facts dt { color: var(--lu-text-2); }
+.lu-winner-facts dd { margin: 0; font-weight: 700; }
+.lu-cta-big { display: block; text-align: center; font-size: 16px; padding: 14px 16px; }
+.lu-stat { display: flex; align-items: center; gap: 16px; border-color: var(--lu-border); }
+.lu-stat strong { color: var(--lu-accent); font-family: var(--lu-font-head); font-size: 26px; }
+.lu-stat span { font-size: 14.4px; }
+
+/* logos: images from lightupkryptos.de, initials as fallback */
+.lu-logo {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; margin: 0 auto 6px; border: 0;
+  border-radius: 8px; overflow: hidden; background: var(--lu-tile); font-weight: 700; font-size: 13px; vertical-align: middle;
+}
+.lu-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.lu-table thead th { position: relative; padding-top: 16px; }
+.lu-table thead th .lu-logo { display: grid; }
+.lu-pin { position: absolute; top: 8px; right: 8px; color: var(--lu-muted); line-height: 0; }
+.lu-rank { font-size: 15px; }
+
+/* carousel arrows on the table edges */
+.lu-table-outer { position: relative; }
+.lu-arrow {
+  position: absolute; top: 70px; z-index: 5; width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid var(--lu-border); background: var(--lu-arrow-bg); color: var(--lu-text);
+  display: grid; place-items: center; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+.lu-arrow-left { left: 10px; }
+.lu-arrow-right { right: 10px; }
+.lu-table-wrap { scroll-behavior: smooth; }
+
+@media (max-width: 860px) {
+  .lu-hero { grid-template-columns: minmax(0, 1fr); }
+  .lu-search { display: none; }
+  .lu-arrow { display: none; }
+}
+
+/* calculate button and reveal in the LIGHT UP look */
+.lu-page .cc-calc-btn { background: var(--lu-accent); color: #111; font-family: var(--lu-font-head); box-shadow: 0 12px 30px -12px rgba(245, 126, 81, 0.9); }
+.lu-page .cc-calc-row { padding: 6px 0 2px; }
+.lu-after-calc { animation: cc-rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) 2600ms both; }
+@media (prefers-reduced-motion: reduce) { .lu-after-calc { animation: none; } }

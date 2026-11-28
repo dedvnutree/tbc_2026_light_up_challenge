@@ -1,4 +1,4 @@
-import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { quoteAll, type Scenario, type ToolQuote } from "../pricing/calculate";
 import { estimateTransactions, EXAMPLE_ACTIVITY, FREQUENCIES, type Activity, type Estimate, type Frequency } from "../pricing/estimate";
 import type { Feature, PriceDataset, Tool } from "../pricing/model";
@@ -12,15 +12,61 @@ const SLIDER_STEPS = 1000;
 const toSlider = (n: number) => Math.round((Math.log10(n / X_MIN) / Math.log10(X_MAX / X_MIN)) * SLIDER_STEPS);
 const fromSlider = (v: number) => Math.round(X_MIN * Math.pow(X_MAX / X_MIN, v / SLIDER_STEPS));
 const clamp = (n: number) => Math.min(X_MAX, Math.max(1, Math.round(n)));
+const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+/** When result cards start to rise after "Calculate" (ms), and the gap between cards. */
+const CARDS_AT = 1700;
+const CARDS_GAP = 120;
+const CALC_ICON =
+  "M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2m0 16H5V5h14zM6.25 7.72h5v1.5h-5zM13 15.75h5v1.5h-5zm0-2.5h5v1.5h-5zM8 18h1.5v-2h2v-1.5h-2v-2H8v2H6V16h2zm6.09-7.05 1.41-1.41 1.41 1.41 1.06-1.06-1.41-1.42 1.41-1.41L16.91 6 15.5 7.41 14.09 6l-1.06 1.06 1.41 1.41-1.41 1.42z";
+
+/** A number that counts up from 0 on a new run and glides to new values afterwards. */
+function CountUp({ value, format, run, delay }: { value: number; format: (x: number) => string; run: number; delay: number }) {
+  const [shown, setShown] = useState(run > 0 ? 0 : value);
+  const shownRef = useRef(shown);
+  const lastRun = useRef(run > 0 ? -1 : run);
+  const fresh = useRef(run > 0);
+  useEffect(() => {
+    if (run !== lastRun.current) fresh.current = true;
+    lastRun.current = run;
+    if (reducedMotion()) {
+      shownRef.current = value;
+      setShown(value);
+      return;
+    }
+    const isFresh = fresh.current;
+    const from = isFresh ? 0 : shownRef.current;
+    if (!isFresh && from === value) return;
+    const start = performance.now() + (isFresh ? delay : 0);
+    const dur = isFresh ? 900 : 350;
+    let raf = 0;
+    const tick = (now: number) => {
+      const p = Math.min(1, Math.max(0, (now - start) / dur));
+      const v = from + (value - from) * easeOutCubic(p);
+      shownRef.current = v;
+      setShown(v);
+      if (p < 1) raf = requestAnimationFrame(tick);
+      else fresh.current = false;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, run, delay]);
+  return <>{format(shown)}</>;
+}
 
 interface Props {
   dataset: PriceDataset;
   /** "de" for the LIGHT UP website; "en" for readers who don't speak German. */
   lang?: Lang;
   initialTransactions?: number;
+  /** Show results only after "Calculate", with the drawing animation (pitch demo). */
+  reveal?: boolean;
+  onCalculated?: () => void;
+  /** Space above the chart when scrolling to it, e.g. for a sticky header. */
+  scrollOffset?: number;
 }
 
-export function CostCalculator({ dataset, lang = "de", initialTransactions = 800 }: Props) {
+export function CostCalculator({ dataset, lang = "de", initialTransactions = 800, reveal = false, onCalculated, scrollOffset = 24 }: Props) {
   const L = useMemo(() => makeLabels(lang), [lang]);
   const { t, num, date, eur } = L;
 
@@ -34,6 +80,31 @@ export function CostCalculator({ dataset, lang = "de", initialTransactions = 800
   const [sort, setSort] = useState<"price" | "name">("price");
   const [mode, setMode] = useState<"known" | "estimate">("known");
   const [activity, setActivity] = useState<Activity>(EXAMPLE_ACTIVITY);
+
+  // reveal mode: nothing is shown until the reader presses "Calculate"
+  const [calculated, setCalculated] = useState(!reveal);
+  const [busy, setBusy] = useState(false);
+  const [runId, setRunId] = useState(0);
+  const outputRef = useRef<HTMLDivElement>(null);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const onCalculate = () => {
+    if (busy) return;
+    const go = () => {
+      setBusy(false);
+      setCalculated(true);
+      setRunId((r) => r + 1);
+      onCalculated?.();
+    };
+    if (reducedMotion()) return go();
+    setBusy(true);
+    timer.current = window.setTimeout(go, 650);
+  };
+  useEffect(() => {
+    if (!reveal || runId === 0 || !outputRef.current) return;
+    const top = outputRef.current.getBoundingClientRect().top + window.scrollY - scrollOffset;
+    window.scrollTo({ top, behavior: reducedMotion() ? "auto" : "smooth" });
+  }, [runId, reveal, scrollOffset]);
 
   const estimate = useMemo(() => estimateTransactions(activity), [activity]);
   const nUsed = mode === "estimate" ? Math.max(1, estimate.total) : n;
@@ -118,6 +189,9 @@ export function CostCalculator({ dataset, lang = "de", initialTransactions = 800
                 if (Number.isFinite(v) && v >= 1) setN(clamp(v));
               }}
               onBlur={() => setNText(String(n))}
+              onKeyDown={(e) => {
+                if (reveal && e.key === "Enter") onCalculate();
+              }}
             />
             <input
               aria-label={t.sliderLabel}
@@ -206,6 +280,32 @@ export function CostCalculator({ dataset, lang = "de", initialTransactions = 800
         </fieldset>
       </div>
 
+      {reveal && (
+        <div className="cc-calc-row">
+          <button type="button" className={`cc-calc-btn${busy ? " is-busy" : ""}`} onClick={onCalculate} aria-busy={busy}>
+            {busy ? (
+              <span className="cc-spinner" aria-hidden="true" />
+            ) : (
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor">
+                <path d={CALC_ICON} />
+              </svg>
+            )}
+            {busy ? t.calc.busy : calculated && runId > 0 ? t.calc.again : t.calc.button}
+          </button>
+        </div>
+      )}
+
+      {!calculated ? (
+        <div className="cc-placeholder">
+          <svg viewBox="0 0 420 160" aria-hidden="true">
+            <path d="M10 140 H120 V110 H230 V80 H330 V40 H410" className="cc-ghost" />
+            <path d="M10 125 H90 V100 H200 V95 H300 V60 H410" className="cc-ghost" />
+            <path d="M10 150 H150 V130 H260 V70 H410" className="cc-ghost" />
+          </svg>
+          <p>{t.calc.placeholder}</p>
+        </div>
+      ) : (
+      <div className={`cc-output${reveal ? " is-reveal" : ""}`} ref={outputRef} key={reveal ? runId : undefined}>
       <CostChart
         data={chartData}
         selectedN={Math.min(CHART_X_MAX, Math.max(X_MIN, nUsed))}
@@ -219,10 +319,11 @@ export function CostCalculator({ dataset, lang = "de", initialTransactions = 800
         }
         costCaption={costCaption}
         L={L}
+        animateKey={reveal ? runId : undefined}
       />
       <p className="cc-chart-note">{t.chartNote}</p>
 
-      <div className="cc-results-head">
+      <div className="cc-results-head cc-rise" style={{ animationDelay: `${CARDS_AT - 200}ms` }}>
         <h3 id="cc-title">{t.resultsTitle(num(nUsed), costCaption)}</h3>
         <div className="cc-sort" role="radiogroup" aria-label={t.sortLabel}>
           <button type="button" role="radio" aria-checked={sort === "price"} className={sort === "price" ? "is-on" : ""} onClick={() => setSort("price")}>
@@ -233,7 +334,7 @@ export function CostCalculator({ dataset, lang = "de", initialTransactions = 800
           </button>
         </div>
       </div>
-      <p className="cc-meta">
+      <p className="cc-meta cc-rise" style={{ animationDelay: `${CARDS_AT - 150}ms` }}>
         {t.meta(date(dataset.checkedAt), fx ? date(fx.date) : null)}
         {t.dataNote && (
           <>
@@ -244,8 +345,18 @@ export function CostCalculator({ dataset, lang = "de", initialTransactions = 800
       </p>
 
       <ul className="cc-results">
-        {sorted.map((q) => (
-          <ResultItem key={q.toolId} q={q} dataset={dataset} color={colorIndex.get(q.toolId)!} taxYears={taxYears} required={requiredAll} L={L} />
+        {sorted.map((q, idx) => (
+          <ResultItem
+            key={q.toolId}
+            q={q}
+            dataset={dataset}
+            color={colorIndex.get(q.toolId)!}
+            taxYears={taxYears}
+            required={requiredAll}
+            L={L}
+            run={reveal ? runId : 0}
+            delay={CARDS_AT + idx * CARDS_GAP}
+          />
         ))}
       </ul>
 
@@ -277,6 +388,8 @@ export function CostCalculator({ dataset, lang = "de", initialTransactions = 800
           </table>
         </div>
       </details>
+      </div>
+      )}
     </section>
   );
 }
@@ -288,6 +401,8 @@ function ResultItem({
   taxYears,
   required,
   L,
+  run,
+  delay,
 }: {
   q: ToolQuote;
   dataset: PriceDataset;
@@ -295,16 +410,20 @@ function ResultItem({
   taxYears: number;
   required: Feature[];
   L: Labels;
+  run: number;
+  delay: number;
 }) {
   const { t, eur, date, tr } = L;
   const tool = dataset.tools.find((x) => x.id === q.toolId)!;
   const list = L.badges(q);
   return (
-    <li className={`cc-result${q.status !== "ok" ? " is-off" : ""}`}>
+    <li className={`cc-result cc-rise${q.status !== "ok" ? " is-off" : ""}`} style={{ animationDelay: `${delay}ms` }}>
       <div className="cc-result-head">
         <span className="cc-key cc-key-tall" style={{ background: `var(--series-${color})` }} aria-hidden="true" />
         <h4>{q.toolName}</h4>
-        <div className="cc-price">{q.totalEur === null ? "–" : eur(q.totalEur)}</div>
+        <div className="cc-price">
+          {q.totalEur === null ? "–" : <CountUp value={q.totalEur} format={eur} run={run} delay={delay} />}
+        </div>
       </div>
       {q.status === "ok" ? (
         <p className="cc-buy">
