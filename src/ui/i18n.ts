@@ -226,7 +226,7 @@ const DE: Messages = {
     nftTrades: "NFT-Käufe und -Verkäufe pro Jahr",
     derivativeTrades: "Margin- und Futures-Trades pro Jahr",
     otherIncome: "Airdrops und sonstige Einnahmen pro Jahr",
-    example: "Beispielwerte für den Einstieg. Trag deine eigenen ein.",
+    example: "Wir starten mit deiner bisherigen Zahl als Trades. Verteil sie auf das, was du wirklich machst – die Summe rechnet mit.",
     note:
       "Schätzung. Jede Auszahlung zählt als eigene Transaktion. Überweisungen zählen doppelt (Abgang und Eingang), DeFi-Aktionen auch (Aktion und Netzwerkgebühr). Jedes Tool zählt etwas anders. Bei Futures können Funding-Zahlungen viele weitere Transaktionen ergeben.",
     result: (n) => `≈ ${n} Transaktionen pro Jahr`,
@@ -419,7 +419,7 @@ const EN: Messages = {
     nftTrades: "NFT buys and sales per year",
     derivativeTrades: "Margin and futures trades per year",
     otherIncome: "Airdrops and other income per year",
-    example: "Example values to start with. Enter your own.",
+    example: "We start with your current number as trades. Split it into what you really do – the total follows.",
     note:
       "Estimate. Every payout counts as its own transaction. Transfers count twice (withdrawal and deposit), and so do DeFi actions (the action and the network fee). Every tool counts a little differently. With futures, funding payments can add many more transactions.",
     result: (n) => `≈ ${n} transactions a year`,

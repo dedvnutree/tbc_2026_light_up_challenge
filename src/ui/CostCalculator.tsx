@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { quoteAll, type Scenario, type ToolQuote } from "../pricing/calculate";
-import { estimateTransactions, EXAMPLE_ACTIVITY, FREQUENCIES, type Activity, type Estimate, type Frequency } from "../pricing/estimate";
+import { EMPTY_ACTIVITY, estimateTransactions, FREQUENCIES, type Activity, type Estimate, type Frequency } from "../pricing/estimate";
 import type { Feature, PriceDataset, Tool } from "../pricing/model";
 import { CostChart } from "./CostChart";
 import { makeLabels, SELECTABLE_FEATURES, type Labels, type Lang } from "./i18n";
@@ -12,6 +12,8 @@ const SLIDER_STEPS = 1000;
 const toSlider = (n: number) => Math.round((Math.log10(n / X_MIN) / Math.log10(X_MAX / X_MIN)) * SLIDER_STEPS);
 const fromSlider = (v: number) => Math.round(X_MIN * Math.pow(X_MAX / X_MIN, v / SLIDER_STEPS));
 const clamp = (n: number) => Math.min(X_MAX, Math.max(1, Math.round(n)));
+/** Digits only, without leading zeros ("05" → "5"), so number fields never show "0800". */
+const digitsOnly = (raw: string) => raw.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 /** When result cards start to rise after "Calculate" (ms), and the gap between cards. */
@@ -79,7 +81,8 @@ export function CostCalculator({ dataset, lang = "de", initialTransactions = 800
   const [strict, setStrict] = useState(false);
   const [sort, setSort] = useState<"price" | "name">("price");
   const [mode, setMode] = useState<"known" | "estimate">("known");
-  const [activity, setActivity] = useState<Activity>(EXAMPLE_ACTIVITY);
+  // the estimator starts from the reader's own number, entered as trades
+  const [activity, setActivity] = useState<Activity>(() => ({ ...EMPTY_ACTIVITY, trades: initialTransactions }));
 
   // reveal mode: nothing is shown until the reader presses "Calculate"
   const [calculated, setCalculated] = useState(!reveal);
@@ -163,7 +166,12 @@ export function CostCalculator({ dataset, lang = "de", initialTransactions = 800
             >
               {t.modeKnown}
             </button>
-            <button type="button" role="radio" aria-checked={mode === "estimate"} className={mode === "estimate" ? "is-on" : ""} onClick={() => setMode("estimate")}>
+            <button type="button" role="radio" aria-checked={mode === "estimate"} className={mode === "estimate" ? "is-on" : ""} onClick={() => {
+                // keep the reader's number: start the estimate with it as trades unless it already matches
+                if (mode !== "estimate" && estimate.total !== n) setActivity({ ...EMPTY_ACTIVITY, trades: n });
+                setMode("estimate");
+              }}
+            >
               {t.modeEstimate}
             </button>
           </div>
@@ -178,15 +186,17 @@ export function CostCalculator({ dataset, lang = "de", initialTransactions = 800
             <input
               id="cc-n"
               className="cc-n-input"
-              type="number"
+              type="text"
               inputMode="numeric"
-              min={1}
-              max={X_MAX}
+              pattern="[0-9]*"
+              autoComplete="off"
               value={nText}
+              onFocus={(e) => e.currentTarget.select()}
               onChange={(e) => {
-                setNText(e.target.value);
-                const v = Number(e.target.value);
-                if (Number.isFinite(v) && v >= 1) setN(clamp(v));
+                const d = digitsOnly(e.target.value);
+                setNText(d);
+                const v = Number(d);
+                if (d && v >= 1) setN(clamp(v));
               }}
               onBlur={() => setNText(String(n))}
               onKeyDown={(e) => {
@@ -245,12 +255,14 @@ export function CostCalculator({ dataset, lang = "de", initialTransactions = 800
           <input
             id="cc-prior"
             className="cc-n-input"
-            type="number"
+            type="text"
             inputMode="numeric"
-            min={0}
-            max={1_000_000}
-            value={prior}
-            onChange={(e) => setPrior(Math.max(0, Math.min(1_000_000, Math.round(Number(e.target.value) || 0))))}
+            pattern="[0-9]*"
+            autoComplete="off"
+            placeholder="0"
+            value={prior === 0 ? "" : String(prior)}
+            onFocus={(e) => e.currentTarget.select()}
+            onChange={(e) => setPrior(Math.min(1_000_000, Number(digitsOnly(e.target.value) || 0)))}
           />
           <p className="cc-hint">{t.priorHint}</p>
         </div>
@@ -581,13 +593,16 @@ function Estimator({
           <label htmlFor={`est-${r.key}`}>{r.label}</label>
           <input
             id={`est-${r.key}`}
-            type="number"
+            type="text"
             inputMode="numeric"
-            min={0}
-            value={activity[r.key]}
+            pattern="[0-9]*"
+            autoComplete="off"
+            placeholder="0"
+            value={activity[r.key] === 0 ? "" : String(activity[r.key])}
+            onFocus={(e) => e.currentTarget.select()}
             onChange={(e) => {
-              const v = Number(e.target.value);
-              setActivity((a) => ({ ...a, [r.key]: Number.isFinite(v) && v > 0 ? v : 0 }));
+              const v = Number(digitsOnly(e.target.value) || 0);
+              setActivity((a) => ({ ...a, [r.key]: v }));
             }}
           />
           {r.freq ? (

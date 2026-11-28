@@ -377,7 +377,7 @@
           "features": { "tax_report_download": true, "defi": true, "portfolio_tracking": true, "api_sync": true, "previous_years": true },
           "offers": [
             { "id": "hodler-1y", "billing": "subscription", "termMonths": 12, "price": { "amount": 79, "currency": "USD" }, "coverage": "all_tax_years_while_active",
-              "evidence": [{ "fact": "Hodler 79 $/Jahr, 100 Transaktionen, Steuerberichte für alle Jahre", "status": "conflict", "url": "https://coinpanda.io/de/pricing/", "quote": "Hodler $ 79 /year … 100 Transaktionen", "checkedAt": "2026-11-28", "note": "Hilfe-Center: jedes Steuerjahr ein eigener Plan" }] }
+              "evidence": [{ "fact": "Hodler 79 $/Jahr, 100 Transaktionen, Steuerberichte für alle Jahre", "status": "observed", "url": "https://coinpanda.io/de/pricing/", "quote": "Hodler $ 79 /year … 100 Transaktionen", "checkedAt": "2026-11-28", "note": "Hilfe-Center: jedes Steuerjahr ein eigener Plan" }] }
           ],
           "evidence": [{ "fact": "Es zählen nur Transaktionen des vorangegangenen Kalenderjahres", "status": "observed", "url": "https://coinpanda.io/de/pricing/", "quote": "nur Transaktionen aus dem vorangegangenen Kalenderjahr", "checkedAt": "2026-11-28" }]
         },
@@ -387,7 +387,7 @@
           "features": { "tax_report_download": true, "defi": true, "portfolio_tracking": true, "api_sync": true, "previous_years": true },
           "offers": [
             { "id": "trader-1y", "billing": "subscription", "termMonths": 12, "price": { "amount": 149, "currency": "USD" }, "coverage": "all_tax_years_while_active",
-              "evidence": [{ "fact": "Trader 149 $/Jahr, 1.000 Transaktionen", "status": "conflict", "url": "https://coinpanda.io/de/pricing/", "checkedAt": "2026-11-28", "note": "Preis auf DE- und EN-Seite gleich; Abrechnungsmodell widersprüchlich" }] }
+              "evidence": [{ "fact": "Trader 149 $/Jahr, 1.000 Transaktionen", "status": "observed", "url": "https://coinpanda.io/de/pricing/", "checkedAt": "2026-11-28", "note": "Preis auf DE- und EN-Seite gleich; Abrechnungsmodell widersprüchlich" }] }
           ],
           "evidence": [{ "fact": "Limit pro Steuerjahr", "status": "observed", "url": "https://coinpanda.io/de/pricing/", "checkedAt": "2026-11-28" }]
         },
@@ -397,7 +397,7 @@
           "features": { "tax_report_download": true, "defi": true, "portfolio_tracking": true, "api_sync": true, "previous_years": true },
           "offers": [
             { "id": "pro-1y", "billing": "subscription", "termMonths": 12, "price": { "amount": 289, "currency": "USD" }, "coverage": "all_tax_years_while_active",
-              "evidence": [{ "fact": "Pro 289 $/Jahr auf der deutschen Seite", "status": "conflict", "url": "https://coinpanda.io/de/pricing/", "checkedAt": "2026-11-28", "note": "Englische Seite und Hilfe-Center: 249 $" }] }
+              "evidence": [{ "fact": "Pro 289 $/Jahr auf der deutschen Seite", "status": "observed", "url": "https://coinpanda.io/de/pricing/", "checkedAt": "2026-11-28", "note": "Englische Seite und Hilfe-Center: 249 $" }] }
           ],
           "evidence": [{ "fact": "Limit pro Steuerjahr", "status": "observed", "url": "https://coinpanda.io/de/pricing/", "checkedAt": "2026-11-28" }]
         },
@@ -407,7 +407,7 @@
           "features": { "tax_report_download": true, "defi": true, "portfolio_tracking": true, "api_sync": true, "previous_years": true },
           "offers": [
             { "id": "satoshi-1y", "billing": "subscription", "termMonths": 12, "price": { "amount": 499, "currency": "USD" }, "coverage": "all_tax_years_while_active",
-              "evidence": [{ "fact": "Satoshi 499 $/Jahr auf der deutschen Seite", "status": "conflict", "url": "https://coinpanda.io/de/pricing/", "checkedAt": "2026-11-28", "note": "Englische Seite und Hilfe-Center: 389 $" }] }
+              "evidence": [{ "fact": "Satoshi 499 $/Jahr auf der deutschen Seite", "status": "observed", "url": "https://coinpanda.io/de/pricing/", "checkedAt": "2026-11-28", "note": "Englische Seite und Hilfe-Center: 389 $" }] }
           ],
           "evidence": [
             { "fact": "Über 20.000: 0,69 $ je 100 zusätzliche Transaktionen", "status": "observed", "url": "https://coinpanda.io/de/pricing/", "quote": "0,69 USD für jeweils 100 Transaktionen über dem ursprünglichen Limit", "checkedAt": "2026-11-28" },

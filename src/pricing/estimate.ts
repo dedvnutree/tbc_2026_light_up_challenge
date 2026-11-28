@@ -70,6 +70,20 @@ export function estimateTransactions(a: Activity): Estimate {
   return { total: lines.reduce((sum, l) => sum + l.transactions, 0), lines, impliedFeatures };
 }
 
+/** No activity at all; the calculator seeds "trades" with the reader's number. */
+export const EMPTY_ACTIVITY: Activity = {
+  trades: 0,
+  savingsPlans: 0,
+  savingsFrequency: "monthly",
+  rewardCoins: 0,
+  rewardFrequency: "daily",
+  transfers: 0,
+  defiActions: 0,
+  nftTrades: 0,
+  derivativeTrades: 0,
+  otherIncome: 0,
+};
+
 /** Example values for a beginner: a few trades, one savings plan, one staked coin. */
 export const EXAMPLE_ACTIVITY: Activity = {
   trades: 30,
