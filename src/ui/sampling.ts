@@ -44,7 +44,7 @@ export function buildChartData(dataset: PriceDataset, scenario: Omit<Scenario, "
         // account-wide limits are reached earlier when several years sit in the account
         const divisors = plan.limitScope === "account_total" ? Array.from({ length: k }, (_, i) => i + 1) : [1];
         for (const d of divisors) {
-          const edge = Math.floor(limit / d);
+          const edge = Math.floor((limit - (plan.limitScope === "account_total" ? (scenario.priorTransactions ?? 0) : 0)) / d);
           points.add(edge);
           points.add(edge + 1);
         }

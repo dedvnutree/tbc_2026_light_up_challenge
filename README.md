@@ -32,6 +32,8 @@ npm run examples    # validates the price data and regenerates docs/worked-examp
 npm run scoring     # today's cost points vs the proposal, regenerates docs/scoring-proposal.md
 ```
 
+**Pitch demo:** `http://localhost:5173/demo` shows the calculator as a fourth tab ("Kostenrechner") in a replica of the comparison view on the LIGHT UP tax tool page, next to "Kurzurteile". The overview table is a dated snapshot of the public page; logos and texts are not copied, and partner buttons don't link anywhere. Options: `?lang=en`, `?theme=light`, `?view=calculator`. Code: [src/demo/](src/demo/).
+
 The page has a **Deutsch / English** switch. German is the language of the LIGHT UP website; English is for the team. Share `http://localhost:5173/?lang=en` to open the English view.
 
 The display is neutral: it shows costs and their sources and does not recommend a provider. Prices are regular prices without promotions; USD prices are converted at the ECB reference rate stored in the dataset.

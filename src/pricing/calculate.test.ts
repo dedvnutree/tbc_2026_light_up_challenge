@@ -166,6 +166,14 @@ describe("account-wide limits and subscriptions", () => {
     expect(q.purchases[0].offerId).toBe("pro-life");
   });
 
+  it("counts imported earlier years only towards account-wide limits", () => {
+    // 800 this year + 4,000 imported history: 4,800 in the account > Pro 3,500 -> Unlimited
+    const s = { transactionsPerYear: 800, taxYears: 1, timing: "all_at_once", priorTransactions: 4000 } as const;
+    expect(quoteTool(tool("account"), s).totalEur).toBe(770);
+    // per-tax-year tool ignores the history
+    expect(quoteTool(tool("per-year"), s).totalEur).toBe(100);
+  });
+
   it("warns that VAT is unknown", () => {
     const q = cheapestSuitablePlan(tool("account"), 10, fx);
     expect(q.warnings).toContainEqual({ code: "vat_unknown" });

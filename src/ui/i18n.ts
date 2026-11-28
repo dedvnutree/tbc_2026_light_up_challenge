@@ -30,6 +30,9 @@ export interface Messages {
   presetsLabel: string;
   countHint: string;
   yearsLabel: string;
+  yearsHint: string;
+  priorLabel: string;
+  priorHint: string;
   timingLabel: string;
   timingAllAtOnce: string;
   timingYearly: string;
@@ -158,6 +161,9 @@ const DE: Messages = {
   countHint:
     "Jeder Kauf, Verkauf und Tausch zählt meist einzeln, auch jede Staking-Belohnung. Wer eine Coin täglich staket, hat schnell rund 365 Transaktionen im Jahr.",
   yearsLabel: "Für wie viele Steuerjahre brauchst du einen Report?",
+  yearsHint: "Also wie viele Reports du kaufst. Nicht, wie viele Jahre Historie du importierst.",
+  priorLabel: "Transaktionen aus früheren Jahren (nur importiert, kein Report)",
+  priorHint: "Für Kaufpreise und Haltefristen brauchst du deine ganze Historie. Die meisten Tools zählen sie nicht mit, CoinTracking zählt alle Transaktionen im Konto.",
   timingLabel: "Wann gibst du ab?",
   timingAllAtOnce: "Alle Jahre jetzt auf einmal nachholen",
   timingYearly: "Jedes Jahr einzeln abgeben",
@@ -342,6 +348,9 @@ const EN: Messages = {
   countHint:
     "Every buy, sell and swap usually counts separately, and so does every staking reward. If you stake one coin daily, you quickly reach about 365 transactions a year.",
   yearsLabel: "How many tax years do you need a report for?",
+  yearsHint: "That is, how many reports you buy. Not how many years of history you import.",
+  priorLabel: "Transactions from earlier years (imported only, no report)",
+  priorHint: "You need your full history for purchase prices and holding periods. Most tools don't count it; CoinTracking counts every transaction in the account.",
   timingLabel: "When do you file?",
   timingAllAtOnce: "Catch up on all years now, in one go",
   timingYearly: "File every year separately",

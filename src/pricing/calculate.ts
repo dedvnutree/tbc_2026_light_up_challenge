@@ -26,6 +26,12 @@ export interface Scenario {
   /** How many tax years need a report. 1 = only the last tax year. */
   taxYears: number;
   /**
+   * Transactions from earlier years that sit in the account but need no report
+   * (imported only for cost basis and holding periods). They never count towards
+   * per-tax-year limits, but they do count towards account-wide limits.
+   */
+  priorTransactions?: number;
+  /**
    * all_at_once: you report all tax years now, in one go.
    * yearly: you file once a year; subscriptions renew every year and an
    *         account-wide transaction count grows year by year.
@@ -96,8 +102,9 @@ interface Season {
 
 function buildSeasons(s: Scenario): Season[] {
   const t = s.transactionsPerYear;
-  if (s.timing === "all_at_once") return [{ index: 1, taxYears: s.taxYears, accountTotal: t * s.taxYears }];
-  return Array.from({ length: s.taxYears }, (_, i) => ({ index: i + 1, taxYears: 1, accountTotal: t * (i + 1) }));
+  const prior = Math.max(0, Math.round(s.priorTransactions ?? 0));
+  if (s.timing === "all_at_once") return [{ index: 1, taxYears: s.taxYears, accountTotal: prior + t * s.taxYears }];
+  return Array.from({ length: s.taxYears }, (_, i) => ({ index: i + 1, taxYears: 1, accountTotal: prior + t * (i + 1) }));
 }
 
 interface FeatureResult {

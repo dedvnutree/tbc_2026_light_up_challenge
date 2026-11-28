@@ -27,6 +27,7 @@ export function CostCalculator({ dataset, lang = "de", initialTransactions = 800
   const [n, setN] = useState(initialTransactions);
   const [nText, setNText] = useState(String(initialTransactions));
   const [taxYears, setTaxYears] = useState(1);
+  const [prior, setPrior] = useState(0);
   const [timing, setTiming] = useState<Scenario["timing"]>("all_at_once");
   const [required, setRequired] = useState<Feature[]>([]);
   const [strict, setStrict] = useState(false);
@@ -51,8 +52,9 @@ export function CostCalculator({ dataset, lang = "de", initialTransactions = 800
       timing: taxYears > 1 ? timing : "all_at_once",
       required: requiredAll,
       unverifiedFeatures: strict ? "exclude" : "allow",
+      priorTransactions: prior,
     }),
-    [taxYears, timing, requiredAll, strict],
+    [taxYears, timing, requiredAll, strict, prior],
   );
 
   const quotes = useMemo(() => quoteAll(dataset, { ...base, transactionsPerYear: nUsed }), [dataset, base, nUsed]);
@@ -150,6 +152,7 @@ export function CostCalculator({ dataset, lang = "de", initialTransactions = 800
               </button>
             ))}
           </div>
+          <p className="cc-hint">{t.yearsHint}</p>
           {taxYears > 1 && (
             <div className="cc-radio-list" role="radiogroup" aria-label={t.timingLabel}>
               <label>
@@ -162,6 +165,20 @@ export function CostCalculator({ dataset, lang = "de", initialTransactions = 800
               </label>
             </div>
           )}
+          <label htmlFor="cc-prior" className="cc-label">
+            {t.priorLabel}
+          </label>
+          <input
+            id="cc-prior"
+            className="cc-n-input"
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={1_000_000}
+            value={prior}
+            onChange={(e) => setPrior(Math.max(0, Math.min(1_000_000, Math.round(Number(e.target.value) || 0))))}
+          />
+          <p className="cc-hint">{t.priorHint}</p>
         </div>
 
         <fieldset className="cc-field cc-features">
