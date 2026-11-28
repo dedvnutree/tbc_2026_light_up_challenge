@@ -72,6 +72,7 @@ export interface Messages {
 
   calc: { button: string; busy: string; again: string; placeholder: string };
   ratingLabel: string;
+  ratingShort: string;
   checked: (date: string) => string;
   modeLabel: string;
   modeKnown: string;
@@ -146,6 +147,13 @@ export interface Messages {
     unverifiedFeature: (feature: string) => string;
     overLimit: (amount: string) => string;
     addOn: (name: string, amount: string) => string;
+    vatShort: string;
+    fxShort: string;
+    conflictShort: string;
+    estimatedShort: string;
+    notVerifiedShort: string;
+    overLimitShort: (amount: string) => string;
+    addOnShort: (name: string) => string;
   };
 }
 
@@ -215,6 +223,7 @@ const DE: Messages = {
     placeholder: "Gib deine Transaktionen ein und drück auf „Berechnen“. Hier erscheinen dann die Kosten aller Tools.",
   },
   ratingLabel: "LIGHT UP-Bewertung",
+  ratingShort: "LIGHT UP",
   checked: (d) => `Stand ${d}`,
   modeLabel: "Wie willst du deine Transaktionen angeben?",
   modeKnown: "Ich kenne meine Zahl",
@@ -341,6 +350,13 @@ const DE: Messages = {
     unverifiedFeature: (f) => `Nicht bestätigt: ${f}`,
     overLimit: (amount) => `inkl. Aufpreis über dem Limit: ${amount}`,
     addOn: (name, amount) => `inkl. Zusatz ${name} (${amount})`,
+    vatShort: "MwSt. unklar",
+    fxShort: "USD → EUR",
+    conflictShort: "Quellen uneinig",
+    estimatedShort: "Abgeleitet",
+    notVerifiedShort: "Unbestätigt",
+    overLimitShort: (amount) => `+${amount} Aufpreis`,
+    addOnShort: (name) => `+ ${name}`,
   },
 };
 
@@ -411,6 +427,7 @@ const EN: Messages = {
     placeholder: "Enter your transactions and press “Calculate”. The costs of all tools will appear here.",
   },
   ratingLabel: "LIGHT UP rating",
+  ratingShort: "LIGHT UP",
   checked: (d) => `Checked ${d}`,
   modeLabel: "How do you want to enter your transactions?",
   modeKnown: "I know my number",
@@ -537,6 +554,13 @@ const EN: Messages = {
     unverifiedFeature: (f) => `Not confirmed: ${f}`,
     overLimit: (amount) => `incl. surcharge above the limit: ${amount}`,
     addOn: (name, amount) => `incl. add-on ${name} (${amount})`,
+    vatShort: "VAT unclear",
+    fxShort: "USD → EUR",
+    conflictShort: "Sources differ",
+    estimatedShort: "Inferred",
+    notVerifiedShort: "Unverified",
+    overLimitShort: (amount) => `+${amount} surcharge`,
+    addOnShort: (name) => `+ ${name}`,
   },
 };
 
@@ -546,6 +570,8 @@ const LOCALE: Record<Lang, string> = { de: "de-DE", en: "en-GB" };
 export interface Badge {
   key: string;
   text: string;
+  /** A few words for compact cards; the full text goes in the tooltip. */
+  short: string;
   tone: "info" | "caution";
 }
 
@@ -595,30 +621,30 @@ export function makeLabels(lang: Lang): Labels {
 
   const badges = (q: ToolQuote) => {
     const out: Badge[] = [];
-    const add = (key: string, text: string, tone: Badge["tone"]) => {
-      if (!out.some((b) => b.key === key)) out.push({ key, text, tone });
+    const add = (key: string, text: string, tone: Badge["tone"], short = text) => {
+      if (!out.some((b) => b.key === key)) out.push({ key, text, short, tone });
     };
     for (const w of q.warnings as Warning[]) {
       switch (w.code) {
         case "vat_unknown":
-          add(w.code, t.badge.vat, "info");
+          add(w.code, t.badge.vat, "info", t.badge.vatShort);
           break;
         case "converted_currency":
-          add(w.code, t.badge.fx(date(w.date)), "info");
+          add(w.code, t.badge.fx(date(w.date)), "info", t.badge.fxShort);
           break;
         case "weak_evidence":
-          if (w.status === "conflict") add("conflict", t.badge.conflict, "caution");
-          else if (w.status === "estimated") add("estimated", t.badge.estimated, "caution");
-          else add("not_verified", t.badge.notVerified, "caution");
+          if (w.status === "conflict") add("conflict", t.badge.conflict, "caution", t.badge.conflictShort);
+          else if (w.status === "estimated") add("estimated", t.badge.estimated, "caution", t.badge.estimatedShort);
+          else add("not_verified", t.badge.notVerified, "caution", t.badge.notVerifiedShort);
           break;
         case "unverified_feature":
           // shown as a feature status chip on the result card instead
           break;
         case "over_limit_fee":
-          add(w.code, t.badge.overLimit(eur(w.eur)), "info");
+          add(w.code, t.badge.overLimit(eur(w.eur)), "info", t.badge.overLimitShort(eur(w.eur)));
           break;
         case "add_on":
-          add(`addon-${w.addOnId}`, t.badge.addOn(tr(w.name), eur(w.eur)), "info");
+          add(`addon-${w.addOnId}`, t.badge.addOn(tr(w.name), eur(w.eur)), "info", t.badge.addOnShort(tr(w.name)));
           break;
       }
     }

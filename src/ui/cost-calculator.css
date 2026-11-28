@@ -426,3 +426,29 @@ fieldset.cc-panel > legend.cc-eyebrow + * { clear: both; }
   .sc-rules { grid-template-columns: minmax(0, 1fr); }
   .cc-info-tip { width: 230px; }
 }
+
+
+/* ---------- compact results: chart and all cards on one screen ---------- */
+.cc-output { gap: 12px; }
+.cc-results-head { margin-top: 0; }
+.cc-results-title h3 { font-size: 17px; }
+.cc-results { grid-template-columns: repeat(auto-fit, minmax(188px, 1fr)); gap: 10px; }
+.cc-card { gap: 7px; padding: 11px 12px; border-radius: 14px; }
+.cc-card::before { height: 56px; border-radius: 14px 14px 0 0; }
+.cc-card-head { gap: 8px; }
+.cc-mark { width: 30px; height: 30px; border-radius: 8px; font-size: 14px; }
+.cc-card-title h4 { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cc-card-plan {
+  font-size: 11px; line-height: 1.3; margin-top: 1px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.cc-rating-ring { width: 34px; height: 34px; }
+.cc-rating-ring svg { width: 34px; height: 34px; }
+.cc-rating-ring b { font-size: 10px; }
+.cc-rating small { font-size: 8px; }
+.cc-card-amount { font-size: 23px; }
+.cc-card-sub { font-size: 11px; }
+.cc-fs { font-size: 10.5px; padding: 2px 7px; }
+.cc-badge { font-size: 10.5px; padding: 2px 6px; }
+.cc-badge em { font-style: normal; }
+.cc-sources summary { font-size: 11px; }

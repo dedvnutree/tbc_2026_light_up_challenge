@@ -487,7 +487,8 @@ export function LightupDemo() {
         </div>
       </header>
 
-      <main className="lu-main">
+      <main>
+        <div className="lu-main">
         <nav className="lu-crumbs" aria-label="Breadcrumb">
           {t.crumbs.map((c, i) => (
             <span key={c} className={i === t.crumbs.length - 1 ? "is-current" : undefined}>
@@ -502,11 +503,15 @@ export function LightupDemo() {
         </p>
 
         <Hero lang={lang} />
+        </div>
 
+        {/* full width like the original's comparison table: no black frames at the sides */}
         <section className="lu-compare" aria-labelledby="lu-compare-title">
-          <h2 id="lu-compare-title" className="lu-h2">
-            {t.compare}
-          </h2>
+          <div className="lu-wrap">
+            <h2 id="lu-compare-title" className="lu-h2">
+              {t.compare}
+            </h2>
+          </div>
           <div className="lu-tabs-row">
             <div className="lu-tabs" ref={tabsRef} role="tablist" aria-label={t.compare}>
               <span className="lu-tab-indicator" style={{ transform: `translateX(${indicator.left}px)`, width: indicator.width }} aria-hidden="true" />

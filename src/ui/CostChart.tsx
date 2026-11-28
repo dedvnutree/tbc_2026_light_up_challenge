@@ -3,8 +3,8 @@ import { CHART_X_MAX, MATRIX_POINTS, X_MIN, type ChartData } from "./sampling";
 import type { Labels } from "./i18n";
 import { Info } from "./Info";
 
-const HEIGHT = 380;
-const MARGIN = { top: 34, right: 128, bottom: 52, left: 64 };
+const DEFAULT_HEIGHT = 320;
+const MARGIN = { top: 34, right: 128, bottom: 30, left: 64 };
 /** Below this width the direct labels go and the legend alone names the lines. */
 const NARROW = 560;
 const LABEL_GAP = 16;
@@ -37,6 +37,8 @@ interface Props {
   watermark?: string;
   /** Explanation shown behind an "i" in the legend. */
   note?: string;
+  /** Height of the drawing in px. */
+  height?: number;
 }
 
 function useWidth<T extends HTMLElement>() {
@@ -59,7 +61,8 @@ function niceStep(max: number) {
 
 const clampN = (n: number) => Math.min(CHART_X_MAX, Math.max(X_MIN, Math.round(n)));
 
-export function CostChart({ data, selectedN, onSelectN, costAt, costCaption, selectedLabel, L, animateKey, watermark, note }: Props) {
+export function CostChart({ data, selectedN, onSelectN, costAt, costCaption, selectedLabel, L, animateKey, watermark, note, height = DEFAULT_HEIGHT }: Props) {
+  const HEIGHT = height;
   const { eur, num, t } = L;
   const [wrapRef, width] = useWidth<HTMLDivElement>();
   const [hoverN, setHoverN] = useState<number | null>(null);
@@ -322,9 +325,6 @@ export function CostChart({ data, selectedN, onSelectN, costAt, costCaption, sel
             {num(t)}
           </text>
         ))}
-        <text x={M.left + innerW / 2} y={HEIGHT - 8} className="cc-axis-title" textAnchor="middle" style={{ opacity: gridOpacity }}>
-          {t.xTitle}
-        </text>
 
         {/* today's matrix points */}
         {MATRIX_POINTS.map((p) => (

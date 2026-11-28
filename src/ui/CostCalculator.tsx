@@ -128,6 +128,15 @@ export function CostCalculator({
   const [runId, setRunId] = useState(0);
   const outputRef = useRef<HTMLDivElement>(null);
   const timer = useRef<number | undefined>(undefined);
+
+  // in the demo the chart shrinks with the window, so chart and cards fit one screen after "Calculate"
+  const [viewportH, setViewportH] = useState(() => (typeof window === "undefined" ? 900 : window.innerHeight));
+  useEffect(() => {
+    const onResize = () => setViewportH(window.innerHeight);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+  const chartHeight = reveal ? Math.round(Math.min(340, Math.max(220, viewportH - scrollOffset - 300))) : 320;
   useEffect(() => () => window.clearTimeout(timer.current), []);
   const onCalculate = () => {
     if (busy) return;
@@ -392,6 +401,7 @@ export function CostCalculator({
             animateKey={reveal ? runId : undefined}
             watermark={watermark}
             note={t.chartNote}
+            height={chartHeight}
           />
 
           <div className="cc-results-head cc-rise" style={{ animationDelay: `${CARDS_AT - 200}ms` }}>
@@ -486,7 +496,7 @@ function RatingRing({ value, L }: { value: number; L: Labels }) {
         </svg>
         <b>{label}</b>
       </span>
-      <small>{L.t.ratingLabel}</small>
+      <small>{L.t.ratingShort}</small>
     </span>
   );
 }
@@ -524,7 +534,9 @@ function ResultCard({
         <ToolMark name={q.toolName} logo={logo} />
         <div className="cc-card-title">
           <h4>{q.toolName}</h4>
-          <p className="cc-card-plan">{q.status === "ok" ? L.purchaseSummary(q) : L.reason(q)}</p>
+          <p className="cc-card-plan" title={q.status === "ok" ? L.purchaseSummary(q) : L.reason(q)}>
+            {q.status === "ok" ? L.purchaseSummary(q) : L.reason(q)}
+          </p>
         </div>
         {rating !== undefined && <RatingRing value={rating} L={L} />}
       </div>
@@ -554,9 +566,10 @@ function ResultCard({
       {list.length > 0 && (
         <ul className="cc-badges">
           {list.map((b) => (
-            <li key={b.key} className={`cc-badge cc-badge-${b.tone}`}>
+            <li key={b.key} className={`cc-badge cc-badge-${b.tone}`} title={b.text}>
               <span aria-hidden="true">{b.tone === "caution" ? "!" : "i"}</span>
-              {b.text}
+              <em aria-hidden="true">{b.short}</em>
+              <span className="cc-visually-hidden">{b.text}</span>
             </li>
           ))}
         </ul>
